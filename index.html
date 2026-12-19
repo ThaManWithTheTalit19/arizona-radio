@@ -227,7 +227,7 @@ let loadToken = 0;
 
 const isFav = id => favs.some(f => f.id === id);
 const callSign = s => (s.name.match(/\b[KW][A-Z]{2,4}\b/) || [])[0] || '';
-const initials = s => callSign(s) || s.name.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase() || st.ab;
+const initials = s => s.call || callSign(s) || s.name.replace(/[^A-Za-z ]/g,' ').split(' ').filter(w => w.length > 1).slice(0,2).map(w => w[0]).join('').toUpperCase() || st.ab;
 const onAir = s => {
   if (/\b[KW][A-Z]{2,3}(-(FM|AM|LP))?\b/.test(s.name)) return 1;
   return (s.name.match(/\b\d{2,4}(\.\d)?\b/g) || []).some(n => (n >= 87.5 && n <= 108 && n.includes('.')) || (n >= 530 && n <= 1700)) ? 1 : 0;
