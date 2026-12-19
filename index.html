@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arizona Radio</title>
+<meta name="description" content="נגן רדיו לתחנות מאריזונה, בעיצוב לוחית הרישוי של אריזונה.">
+<meta name="theme-color" content="#1f1030">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AZ Radio">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1f1030;--deep:#170b24;--card:#2c1640;--line:#43255c;--ink:#fff3e6;--soft:#d9bfd6;--sun:#ffb05c;--rose:#e0567a;--hot:#ff7a3d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+header{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 0}
+header svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 22px #0009)}
+header .st{font:700 78px "Barlow Condensed",Impact,sans-serif;fill:#8a1c2b;letter-spacing:10px}
+header .num{font:700 230px/1 "Barlow Condensed",Impact,sans-serif;fill:#8a1c2b;letter-spacing:6px;paint-order:stroke;stroke:#fff5e0;stroke-width:6}
+header .gc{font:600 42px "Barlow Condensed",Impact,sans-serif;fill:#fdf1c7;letter-spacing:8px}
+header .sub{margin:14px 0 0;text-align:center;color:#ffe2c4;font-weight:500}
+
+main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+
+.player{position:relative;margin-top:18px;background:linear-gradient(160deg,#3a1b52,#24112f);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 18px 40px #0008}
+.art{width:92px;height:92px;border-radius:18px;background:linear-gradient(#d6455d,#ffb05c);display:grid;place-items:center;font:400 24px Rye,serif;color:#2a1533;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;background:#fff}
+.np-label{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#6b5377}
+.live .dot{background:#ff5a5a;box-shadow:0 0 0 4px #ff5a5a33}
+.np-name{font-size:22px;font-weight:700;line-height:1.2;margin:2px 0;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-tags{font-size:14px;color:var(--soft);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{grid-column:1/-1;direction:ltr;display:flex;justify-content:center;align-items:center;gap:22px}
+.ctl{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#ffffff10;display:grid;place-items:center}
+.ctl svg{width:24px;height:24px;fill:currentColor}
+.play{width:76px;height:76px;border:0;background:linear-gradient(#ffb05c,#ff7a3d);color:#2a1533;box-shadow:0 8px 22px #ff7a3d55}
+.play svg{width:34px;height:34px}
+
+.tools{margin-top:22px;display:grid;gap:12px}
+#q{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--deep);color:var(--ink);font-size:16px;padding:0 16px}
+#q::placeholder{color:#a58aa6}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips button{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2a1533}
+
+.status{margin:16px 2px 6px;color:var(--soft);font-size:14px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:10px 8px;border-radius:16px}
+li+li{border-top:1px solid #ffffff0d}
+li.on{background:#ff7a3d1f;border-color:transparent}
+li.on .nm{color:var(--sun)}
+.pick{display:contents;text-align:right;background:none;border:0;padding:0}
+.logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(#e0567a,#ffb05c);display:grid;place-items:center;font:400 15px Rye,serif;color:#2a1533;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover;background:#fff}
+.meta{display:block;min-width:0}
+.nm{display:block;font-weight:700;direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg{display:block;font-size:13px;color:var(--soft);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:#7d6290}
+.star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+.star[aria-pressed=true]{color:var(--sun)}
+.star[aria-pressed=true] svg{fill:currentColor}
+.retry{margin-top:10px;height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--sun);color:#2a1533;font-weight:700}
+footer{color:#9c83a0;font-size:13px;text-align:center;margin-top:28px}
+footer a{color:#d9bfd6}
+@media (prefers-reduced-motion:no-preference){.live .dot{animation:pulse 1.6s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px #ff5a5a00}}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 1200 600" role="img" aria-label="Arizona Radio">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fdf1c7"/><stop offset=".38" stop-color="#fbd27c"/><stop offset=".62" stop-color="#f39a4f"/><stop offset=".8" stop-color="#e2683f"/>
+      </linearGradient>
+      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a7cb8"/><stop offset="1" stop-color="#7a5fa3"/></linearGradient>
+      <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d4a8f"/><stop offset="1" stop-color="#3f3170"/></linearGradient>
+      <clipPath id="plate"><rect x="14" y="14" width="1172" height="572" rx="44"/></clipPath>
+    </defs>
+    <rect x="4" y="4" width="1192" height="592" rx="52" fill="#d9d4cc"/>
+    <g clip-path="url(#plate)">
+      <rect width="1200" height="600" fill="url(#sky)"/>
+      <path d="M0 430 L110 360 L190 384 L290 330 L380 372 L470 352 L560 392 L660 340 L760 366 L860 318 L960 362 L1060 344 L1200 380 V600 H0Z" fill="url(#far)"/>
+      <path d="M0 470 L80 446 H210 V420 H340 V446 L430 462 L560 440 L660 458 H780 V430 H900 V454 L1020 470 L1200 448 V600 H0Z" fill="url(#near)"/>
+      <path d="M0 520 Q300 496 620 514 T1200 506 V600 H0Z" fill="#33275e"/>
+      <g fill="#2f6b3a">
+        <path d="M150 560 V250 a26 26 0 0 1 52 0 V560Z"/>
+        <path d="M150 430 h-44 a22 22 0 0 1-22-22 V330 a19 19 0 0 1 38 0 v66 h28Z"/>
+        <path d="M202 392 h36 v-84 a19 19 0 0 1 38 0 v104 a22 22 0 0 1-22 22 h-52Z"/>
+      </g>
+      <g fill="#24542d"><path d="M178 560 V250 a26 26 0 0 1 24 26 V560Z"/></g>
+    </g>
+    <rect x="14" y="14" width="1172" height="572" rx="44" fill="none" stroke="#8a1c2b" stroke-width="8"/>
+    <rect x="30" y="30" width="1140" height="540" rx="32" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+    <g fill="#6d6458"><circle cx="300" cy="62" r="13"/><circle cx="900" cy="62" r="13"/><circle cx="300" cy="538" r="13"/><circle cx="900" cy="538" r="13"/></g>
+    <g fill="#f4efe6"><circle cx="296" cy="58" r="5"/><circle cx="896" cy="58" r="5"/><circle cx="296" cy="534" r="5"/><circle cx="896" cy="534" r="5"/></g>
+    <text x="600" y="112" text-anchor="middle" class="st">ARIZONA</text>
+    <text x="640" y="372" text-anchor="middle" class="num">AZ·RADIO</text>
+    <text x="600" y="555" text-anchor="middle" class="gc">GRAND CANYON STATE</text>
+  </svg>
+  <p class="sub">תחנות מפיניקס, טוסון ופלאגסטף</p>
+</header>
+
+<main>
+  <section class="player" id="player" aria-label="מתנגן עכשיו">
+    <div class="art" id="art">AZ</div>
+    <div>
+      <div class="np-label"><span class="dot"></span><span id="state">בחר תחנה מהרשימה</span></div>
+      <div class="np-name" id="npName">Arizona Radio</div>
+      <div class="np-tags" id="npTags">&nbsp;</div>
+    </div>
+    <div class="controls">
+      <button class="ctl" id="prev" aria-label="התחנה הקודמת"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+      <button class="ctl play" id="play" aria-label="נגן"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="ctl" id="next" aria-label="התחנה הבאה"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    </div>
+  </section>
+
+  <section class="tools">
+    <input id="q" type="search" placeholder="חיפוש תחנה, למשל KTAR או country" autocomplete="off" aria-label="חיפוש תחנה">
+    <div class="chips" id="chips" role="toolbar" aria-label="סינון לפי סגנון"></div>
+  </section>
+
+  <div class="status" id="status" role="status">טוען תחנות…</div>
+  <ul id="list"></ul>
+
+  <footer>רשימת התחנות מגיעה מהמאגר הפתוח <a href="https://www.radio-browser.info" rel="noopener">radio-browser.info</a></footer>
+</main>
+
+<audio id="audio" preload="none" playsinline></audio>
+
+<script>
+{
+const API = ['https://de1.api.radio-browser.info','https://fi1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info'];
+const PINNED = ['ktar news','kjzz','kbach','kpub','azpm npr','kxci','mega 97.1','k101','98.7 arizona sports','azpm classical','the ranch'];
+const GENRES = [
+  ['all','הכול'],['fav','מועדפים'],
+  ['country','קאנטרי',/country/],
+  ['rock','רוק',/rock|alternative|metal|grunge/],
+  ['hits','להיטים',/pop|top ?40|hits|chr|adult contemporary|\bac\b|80s|90s|oldies/],
+  ['news','חדשות ושיחות',/news|talk|sport|npr|public radio/],
+  ['jazz','קלאסית וג׳אז',/classical|jazz|blues/],
+  ['latin','בספרדית',/spanish|latin|latino|mexican|regional|tejano|español|espanol|banda/],
+];
+const JUNK = new Set(['arizona','az','united states','usa','us','america','radio','fm','am']);
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let stations = [];
+let favs = new Set(store.get('az.favs', []));
+let genre = store.get('az.genre', 'all');
+let query = '';
+let current = null;
+let visible = [];
+
+const callSign = s => (s.name.match(/\b[KW][A-Z]{2,4}\b/) || [])[0] || '';
+const initials = s => callSign(s) || s.name.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'AZ';
+const hay = s => (s.name + ' ' + s.tags).toLowerCase();
+
+function clean(list){
+  const seen = new Set(), out = [];
+  for (const r of list) {
+    const url = (r.url_resolved || r.url || '').trim();
+    if (!url.startsWith('https://')) continue;          // iOS blocks http audio on an https page
+    const name = (r.name || '').trim().replace(/\s+/g,' ').replace(/\s+(AAC\+?|MP3|OGG|HLS)(\s+\d+k?)?$/i,'');   // one entry per station, not per bitrate
+    const key = name.toLowerCase().replace(/\s+fm$/,'');
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      id: r.stationuuid, name, url,
+      tags: (r.tags || '').split(',').map(t => t.trim()).filter(t => t && !JUNK.has(t.toLowerCase())).slice(0,4).join(' · '),
+      logo: (r.favicon || '').startsWith('https://') ? r.favicon : '',
+      votes: (r.clickcount || 0) + (r.votes || 0)
+    });
+  }
+  const pin = s => { const n = s.name.toLowerCase(), i = PINNED.findIndex(p => n.includes(p)); return i < 0 ? 99 : i; };
+  return out.sort((a,b) => pin(a) - pin(b) || b.votes - a.votes);
+}
+
+async function fetchFrom(base){
+  const qs = s => `${base}/json/stations/search?state=${s}&countrycode=US&hidebroken=true&order=clickcount&reverse=true&limit=400`;
+  const res = await Promise.all(['Arizona'].map(s => fetch(qs(s)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+  return res.flat();
+}
+
+async function load(){
+  const cached = store.get('az.stations', null);
+  if (cached?.length) { stations = cached; render(); }
+  setStatus(cached?.length ? 'מעדכן רשימה…' : 'טוען תחנות…');
+  for (const base of API.sort(() => Math.random() - .5)) {
+    try {
+      const raw = await fetchFrom(base);
+      const list = clean(raw);
+      if (!list.length) continue;
+      stations = list; store.set('az.stations', list); render(); return;
+    } catch {}
+  }
+  if (!stations.length) {
+    $('status').innerHTML = 'לא הצלחתי לטעון את רשימת התחנות. בדוק חיבור לאינטרנט.<br><button class="retry" id="retry">נסה שוב</button>';
+    $('retry').onclick = load;
+  } else render();
+}
+
+function setStatus(t){ $('status').textContent = t; }
+
+function filtered(){
+  const g = GENRES.find(x => x[0] === genre);
+  return stations.filter(s =>
+    (genre === 'all' || (genre === 'fav' ? favs.has(s.id) : g?.[2]?.test(hay(s)))) &&
+    (!query || hay(s).includes(query)));
+}
+
+function logoHTML(s, cls){
+  return `<span class="${cls}">${s.logo ? `<img src="${esc(s.logo)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(initials(s))}'))">` : esc(initials(s))}</span>`;
+}
+
+function render(){
+  $('chips').innerHTML = GENRES.map(([k,l]) => `<button data-g="${k}" aria-pressed="${k===genre}">${l}</button>`).join('');
+  visible = filtered();
+  setStatus(stations.length ? (visible.length ? `${visible.length} תחנות` : (genre === 'fav' ? 'עוד אין מועדפים. לחץ על הכוכב ליד תחנה.' : 'לא נמצאו תחנות')) : 'טוען תחנות…');
+  $('list').innerHTML = visible.map(s => `
+    <li class="${current?.id === s.id ? 'on' : ''}" data-id="${esc(s.id)}">
+      <button class="pick" data-play="${esc(s.id)}">
+        ${logoHTML(s,'logo')}
+        <span class="meta"><span class="nm">${esc(s.name)}</span><span class="tg">${esc(s.tags || 'Arizona')}</span></span>
+      </button>
+      <button class="star" data-fav="${esc(s.id)}" aria-pressed="${favs.has(s.id)}" aria-label="מועדף"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
+    </li>`).join('');
+}
+
+// Square artwork for the CarPlay / lock screen "Now Playing" view
+function artwork(s){
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0,0,0,512);
+  g.addColorStop(0,'#2b1055'); g.addColorStop(.6,'#e0567a'); g.addColorStop(1,'#ffb05c');
+  x.fillStyle = g; x.fillRect(0,0,512,512);
+  x.fillStyle = '#ffd27a'; x.beginPath(); x.arc(256,330,120,Math.PI,0); x.fill();
+  x.fillStyle = '#2a1338'; x.fillRect(0,330,512,182);
+  x.fillStyle = '#fff3e6'; x.textAlign = 'center';
+  const t = initials(s);
+  x.font = `bold ${t.length > 3 ? 120 : 150}px Georgia, serif`; x.fillText(t, 256, 250);
+  x.font = '36px Georgia, serif'; x.fillText('ARIZONA RADIO', 256, 430);
+  return c.toDataURL('image/png');
+}
+
+function setNowPlaying(s){
+  $('npName').textContent = s.name;
+  $('npTags').textContent = s.tags || 'Arizona';
+  $('art').innerHTML = logoHTML(s,'').replace(/^<span class="">|<\/span>$/g,'');
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: s.name, artist: 'Arizona Radio', album: s.tags || 'Live',
+      artwork: [{ src: artwork(s), sizes: '512x512', type: 'image/png' }]
+    });
+  }
+}
+
+function setState(t, live){
+  $('state').textContent = t;
+  $('player').classList.toggle('live', !!live);
+  $('playIcon').innerHTML = audio.paused ? '<path d="M8 5v14l11-7z"/>' : '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+  $('play').setAttribute('aria-label', audio.paused ? 'נגן' : 'עצור');
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+}
+
+function play(s){
+  if (!s) return;
+  current = s; store.set('az.last', s.id);
+  setNowPlaying(s);
+  audio.src = s.url;
+  setState('מתחבר…');
+  audio.play().catch(() => setState('לחץ על נגן כדי להתחיל'));
+  render();
+  fetch(`${API[0]}/json/url/${encodeURIComponent(s.id)}`).catch(() => {}); // counts the listen in the public directory
+}
+
+function step(d){
+  const list = visible.length ? visible : stations;
+  if (!list.length) return;
+  const i = current ? list.findIndex(s => s.id === current.id) : -1;
+  play(list[(i + d + list.length) % list.length]);
+}
+
+function toggle(){
+  if (!current) return step(1);
+  if (audio.paused) { if (!audio.src) return play(current); audio.load(); audio.play().catch(() => {}); } // reload so a live stream resumes "now", not where it stopped
+  else audio.pause();
+}
+
+audio.addEventListener('playing', () => setState('בשידור חי', true));
+audio.addEventListener('waiting', () => setState('טוען…', true));
+audio.addEventListener('pause',   () => setState('מושהה'));
+audio.addEventListener('error',   () => { if (current) setState('התחנה לא זמינה כרגע. נסה תחנה אחרת'); });
+
+$('play').onclick = toggle;
+$('next').onclick = () => step(1);
+$('prev').onclick = () => step(-1);
+$('q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); render(); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; genre = b.dataset.g; store.set('az.genre', genre); render(); });
+$('list').addEventListener('click', e => {
+  const f = e.target.closest('[data-fav]');
+  if (f) { const id = f.dataset.fav; favs.has(id) ? favs.delete(id) : favs.add(id); store.set('az.favs', [...favs]); render(); return; }
+  const p = e.target.closest('[data-play]');
+  if (p) play(stations.find(s => s.id === p.dataset.play));
+});
+
+if ('mediaSession' in navigator) {
+  const ms = navigator.mediaSession, h = (a, f) => { try { ms.setActionHandler(a, f); } catch {} };
+  h('play', toggle); h('pause', () => audio.pause());
+  h('nexttrack', () => step(1)); h('previoustrack', () => step(-1));
+  h('seekforward', null); h('seekbackward', null);
+}
+
+load().then(() => {
+  const last = stations.find(s => s.id === store.get('az.last'));
+  if (last && !current) { current = last; setNowPlaying(last); setState('לחץ על נגן כדי להמשיך'); render(); }
+});
+}
+</script>
+</body>
+</html>
