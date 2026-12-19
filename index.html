@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-state="arizona">
+<html lang="en" dir="ltr" data-state="arizona">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arizona Radio</title>
-<meta name="description" content="נגן רדיו לתחנות מאריזונה, קליפורניה, נבדה, ניו מקסיקו, קולורדו ויוטה, בעיצוב לוחיות הרישוי של כל מדינה.">
+<meta name="description" content="Live radio from Arizona, California, Nevada, New Mexico, Colorado and Utah, styled after each state's license plate.">
 <meta name="theme-color" content="#1f1030" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -52,8 +52,8 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 .np-label{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:8px}
 .dot{width:9px;height:9px;border-radius:50%;background:#ffffff40}
 .live .dot{background:#ff5a5a;box-shadow:0 0 0 4px #ff5a5a33}
-.np-name{font-size:22px;font-weight:700;line-height:1.2;margin:2px 0;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.np-tags{font-size:14px;color:var(--soft);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-name{font-size:22px;font-weight:700;line-height:1.2;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-tags{font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .controls{grid-column:1/-1;direction:ltr;display:flex;justify-content:center;align-items:center;gap:22px}
 .ctl{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#ffffff10;display:grid;place-items:center}
 .ctl svg{width:24px;height:24px;fill:currentColor}
@@ -73,11 +73,11 @@ li{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;gap:12px;align-ite
 li+li{border-top:1px solid #ffffff0d}
 li.on{background:#ffffff14}
 li.on .nm{color:var(--acc)}
-.pick{display:contents;text-align:right;background:none;border:0;padding:0}
+.pick{display:contents;text-align:left;background:none;border:0;padding:0}
 .logo{width:48px;height:48px;border-radius:12px;font-size:16px}
 .meta{display:block;min-width:0}
-.nm{display:block;font-weight:700;direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tg{display:block;font-size:13px;color:var(--soft);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg{display:block;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .star{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--soft);opacity:.6}
 .star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 .star[aria-pressed=true]{color:var(--acc);opacity:1}
@@ -91,34 +91,34 @@ footer a{color:inherit}
 </head>
 <body>
 <header>
-  <div id="plate" role="img" aria-label="לוחית רישוי"></div>
-  <nav class="states" id="states" aria-label="בחירת מדינה"></nav>
+  <div id="plate" role="img" aria-label="License plate"></div>
+  <nav class="states" id="states" aria-label="Choose a state"></nav>
 </header>
 
 <main>
-  <section class="player" id="player" aria-label="מתנגן עכשיו">
+  <section class="player" id="player" aria-label="Now playing">
     <div class="art" id="art">AZ</div>
     <div>
-      <div class="np-label"><span class="dot"></span><span id="state">בחר תחנה מהרשימה</span></div>
+      <div class="np-label"><span class="dot"></span><span id="state">Pick a station from the list</span></div>
       <div class="np-name" id="npName">Radio</div>
       <div class="np-tags" id="npTags">&nbsp;</div>
     </div>
     <div class="controls">
-      <button class="ctl" id="prev" aria-label="התחנה הקודמת"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
-      <button class="ctl play" id="play" aria-label="נגן"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
-      <button class="ctl" id="next" aria-label="התחנה הבאה"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+      <button class="ctl" id="prev" aria-label="Previous station"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+      <button class="ctl play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="ctl" id="next" aria-label="Next station"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
     </div>
   </section>
 
   <section class="tools">
-    <input id="q" type="search" placeholder="חיפוש תחנה או סגנון" autocomplete="off" aria-label="חיפוש תחנה">
-    <div class="chips" id="chips" role="toolbar" aria-label="סינון לפי סגנון"></div>
+    <input id="q" type="search" placeholder="Search stations or genres" autocomplete="off" aria-label="Search stations">
+    <div class="chips" id="chips" role="toolbar" aria-label="Filter by genre"></div>
   </section>
 
-  <div class="status" id="status" role="status">טוען תחנות…</div>
+  <div class="status" id="status" role="status">Loading stations…</div>
   <ul id="list"></ul>
 
-  <footer>רשימות התחנות מגיעות מהמאגר הפתוח <a href="https://www.radio-browser.info" rel="noopener">radio-browser.info</a></footer>
+  <footer>Station lists from iHeartRadio and the open directory <a href="https://www.radio-browser.info" rel="noopener">radio-browser.info</a></footer>
 </main>
 
 <audio id="audio" preload="none" playsinline></audio>
@@ -140,7 +140,7 @@ const top = (t, fill, size = 78, sp = 10) => `<text x="600" y="112" text-anchor=
 const bottom = (t, fill, size = 42) => `<text x="600" y="555" text-anchor="middle" class="pl" font-size="${size}" letter-spacing="8" fill="${fill}">${t}</text>`;
 
 const STATES = [
-  { id:'arizona', name:'Arizona', he:'אריזונה', ab:'AZ', theme:'#1f1030',
+  { id:'arizona', name:'Arizona', ab:'AZ', theme:'#1f1030',
     plate: () => frame(`
       <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf1c7"/><stop offset=".38" stop-color="#fbd27c"/><stop offset=".62" stop-color="#f39a4f"/><stop offset=".8" stop-color="#e2683f"/></linearGradient>
       <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a7cb8"/><stop offset="1" stop-color="#7a5fa3"/></linearGradient>
@@ -153,13 +153,13 @@ const STATES = [
       <path d="M178 560 V250 a26 26 0 0 1 24 26 V560Z" fill="#24542d"/>`, '#8a1c2b')
       + top('ARIZONA','#8a1c2b') + num('AZ·RADIO',640,'#8a1c2b','#fff5e0') + bottom('GRAND CANYON STATE','#fdf1c7') + '</svg>' },
 
-  { id:'california', name:'California', he:'קליפורניה', ab:'CA', theme:'#0f1d3a',
+  { id:'california', name:'California', ab:'CA', theme:'#0f1d3a',
     plate: () => frame(`
       <rect width="1200" height="600" fill="#fbfbf8"/>`, '#9aa3b5')
       + `<text x="600" y="150" text-anchor="middle" class="script" font-size="120" fill="#c8102e">California</text>`
       + num('CA·RADIO',600,'#1a2a6c','#fbfbf8') + bottom('dmv.ca.gov','#1a2a6c',38) + '</svg>' },
 
-  { id:'nevada', name:'Nevada', he:'נבדה', ab:'NV', theme:'#12263b',
+  { id:'nevada', name:'Nevada', ab:'NV', theme:'#12263b',
     plate: () => frame(`
       <defs><linearGradient id="n1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e6fb5"/><stop offset=".45" stop-color="#8cc4ec"/><stop offset=".75" stop-color="#eaf4fb"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
       <rect width="1200" height="600" fill="url(#n1)"/>
@@ -168,7 +168,7 @@ const STATES = [
       <path d="M330 280 l-26 34 l20 -6 l12 14 l14 -18 Z M760 290 l-24 30 l18 -4 l10 12 l14 -16Z" fill="#fff" opacity=".85"/>`, '#13325b')
       + top('NEVADA','#ffffff') + num('NV·RADIO',600,'#13325b','#ffffff') + bottom('HOME MEANS NEVADA','#13325b') + '</svg>' },
 
-  { id:'new-mexico', name:'New Mexico', he:'ניו מקסיקו', ab:'NM', theme:'#2a0f0b',
+  { id:'new-mexico', name:'New Mexico', ab:'NM', theme:'#2a0f0b',
     plate: () => frame(`
       <rect width="1200" height="600" fill="#f7d117"/>
       <g transform="translate(190 330)" fill="#c8102e">
@@ -177,7 +177,7 @@ const STATES = [
       </g>`, '#c8102e')
       + top('NEW MEXICO','#c8102e',74,8) + num('NM·RADIO',660,'#b2001f','#f7d117') + bottom('LAND OF ENCHANTMENT','#c8102e') + '</svg>' },
 
-  { id:'colorado', name:'Colorado', he:'קולורדו', ab:'CO', theme:'#0c2418',
+  { id:'colorado', name:'Colorado', ab:'CO', theme:'#0c2418',
     plate: () => frame(`
       <rect width="1200" height="600" fill="#ffffff"/>
       <path d="M0 0 H1200 V150 L1120 120 L1050 170 L960 100 L880 160 L800 110 L720 175 L640 95 L560 165 L480 120 L400 170 L320 105 L240 165 L160 125 L80 170 L0 130Z" fill="#1f5e3b"/>
@@ -185,7 +185,7 @@ const STATES = [
       + `<text x="600" y="82" text-anchor="middle" class="pl" font-size="66" letter-spacing="12" fill="#ffffff">COLORADO</text>`
       + num('CO·RADIO',600,'#1f5e3b','#ffffff') + '</svg>' },
 
-  { id:'utah', name:'Utah', he:'יוטה', ab:'UT', theme:'#1a2340',
+  { id:'utah', name:'Utah', ab:'UT', theme:'#1a2340',
     plate: () => frame(`
       <defs><linearGradient id="u1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa8dc"/><stop offset=".55" stop-color="#cfe2f1"/><stop offset=".8" stop-color="#f6e3c4"/></linearGradient>
       <linearGradient id="u2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e07a3c"/><stop offset="1" stop-color="#b5482a"/></linearGradient></defs>
@@ -197,13 +197,13 @@ const STATES = [
 ];
 
 const GENRES = [
-  ['all','הכול'],['fav','מועדפים'],
-  ['country','קאנטרי',/country/],
-  ['rock','רוק',/rock|alternative|metal|grunge|aaa|triple a/],
-  ['hits','להיטים',/pop|top ?40|hits|chr|adult contemporary|\bac\b|80s|90s|oldies/],
-  ['news','חדשות ושיחות',/news|talk|sport|npr|public radio/],
-  ['jazz','קלאסית וג׳אז',/classical|jazz|blues/],
-  ['latin','בספרדית',/spanish|latin|latino|mexican|regional|tejano|español|espanol|banda/],
+  ['all','All'],['fav','Favorites'],
+  ['country','Country',/country/],
+  ['rock','Rock',/rock|alternative|metal|grunge|aaa|triple a/],
+  ['hits','Hits',/pop|top ?40|hits|chr|adult contemporary|\bac\b|80s|90s|oldies/],
+  ['news','News & Talk',/news|talk|sport|npr|public radio/],
+  ['jazz','Classical & Jazz',/classical|jazz|blues/],
+  ['latin','Spanish',/spanish|latin|latino|mexican|regional|tejano|español|espanol|banda/],
 ];
 const JUNK = new Set(['united states','usa','us','america','radio','fm','am',...STATES.flatMap(s => [s.name.toLowerCase(), s.ab.toLowerCase()])]);
 
@@ -273,7 +273,7 @@ async function load(){
   };
   stations = merge(cached || []);
   render();
-  setStatus(cached?.length ? `${visibleCount()} תחנות · מעדכן…` : 'טוען תחנות…');
+  setStatus(cached?.length ? `${visibleCount()} stations · updating…` : 'Loading stations…');
   for (const base of [...API].sort(() => Math.random() - .5)) {
     try {
       const list = clean(await fetchState(base, s));
@@ -287,7 +287,7 @@ async function load(){
   }
   if (token !== loadToken) return;
   if (!stations.length) {
-    $('status').innerHTML = 'לא הצלחתי לטעון את רשימת התחנות. בדוק חיבור לאינטרנט.<br><button class="retry" id="retry">נסה שוב</button>';
+    $('status').innerHTML = 'Couldn\'t load the station list. Check your internet connection.<br><button class="retry" id="retry">Try again</button>';
     $('retry').onclick = load;
   } else render();
 }
@@ -310,7 +310,7 @@ function renderState(){
   document.documentElement.dataset.state = st.id;
   $('themeColor').content = st.theme;
   $('plate').innerHTML = st.plate();
-  $('plate').setAttribute('aria-label', `לוחית רישוי של ${st.he}`);
+  $('plate').setAttribute('aria-label', `${st.name} license plate`);
   $('states').innerHTML = STATES.map(s => `<button data-s="${s.id}" aria-pressed="${s.id === st.id}"><b>${s.ab}</b>${s.name}</button>`).join('');
   if (!current) $('art').textContent = st.ab;
 }
@@ -319,15 +319,15 @@ function render(){
   $('chips').innerHTML = GENRES.map(([k,l]) => `<button data-g="${k}" aria-pressed="${k===genre}">${l}</button>`).join('');
   visible = filtered();
   setStatus(stations.length || genre === 'fav'
-    ? (visible.length ? (genre === 'fav' ? `${visible.length} מועדפים` : `${visible.length} תחנות ב${st.he}, הפופולריות ראשונות`) : (genre === 'fav' ? 'עוד אין מועדפים. לחץ על הכוכב ליד תחנה.' : 'לא נמצאו תחנות'))
-    : 'טוען תחנות…');
+    ? (visible.length ? (genre === 'fav' ? `${visible.length} favorites` : `${visible.length} stations in ${st.name}, most popular first`) : (genre === 'fav' ? 'No favorites yet. Tap the star next to a station.' : 'No stations found'))
+    : 'Loading stations…');
   $('list').innerHTML = visible.map(s => `
     <li class="${current?.id === s.id ? 'on' : ''}">
       <button class="pick" data-play="${esc(s.id)}">
         ${logoHTML(s,'logo')}
         <span class="meta"><span class="nm">${esc(s.name)}</span><span class="tg">${esc(s.tags || s.state || st.name)}</span></span>
       </button>
-      <button class="star" data-fav="${esc(s.id)}" aria-pressed="${isFav(s.id)}" aria-label="מועדף"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
+      <button class="star" data-fav="${esc(s.id)}" aria-pressed="${isFav(s.id)}" aria-label="Favorite"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
     </li>`).join('');
 }
 
@@ -370,7 +370,7 @@ function setState(t, live){
   $('state').textContent = t;
   $('player').classList.toggle('live', !!live);
   $('playIcon').innerHTML = audio.paused ? '<path d="M8 5v14l11-7z"/>' : '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
-  $('play').setAttribute('aria-label', audio.paused ? 'נגן' : 'עצור');
+  $('play').setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
 }
 
@@ -380,8 +380,8 @@ function play(s){
   store.set('radio.last', current);
   setNowPlaying(current);
   audio.src = s.url;
-  setState('מתחבר…');
-  audio.play().catch(() => setState('לחץ על נגן כדי להתחיל'));
+  setState('Connecting…');
+  audio.play().catch(() => setState('Tap play to start'));
   render();
   if (!s.manual) fetch(`${API[0]}/json/url/${encodeURIComponent(s.id)}`).catch(() => {}); // counts the listen in the public directory
 }
@@ -399,10 +399,10 @@ function toggle(){
   else audio.pause();
 }
 
-audio.addEventListener('playing', () => setState('בשידור חי', true));
-audio.addEventListener('waiting', () => setState('טוען…', true));
-audio.addEventListener('pause',   () => setState('מושהה'));
-audio.addEventListener('error',   () => { if (current) setState('התחנה לא זמינה כרגע. נסה תחנה אחרת'); });
+audio.addEventListener('playing', () => setState('Live', true));
+audio.addEventListener('waiting', () => setState('Buffering…', true));
+audio.addEventListener('pause',   () => setState('Paused'));
+audio.addEventListener('error',   () => { if (current) setState('Station unavailable right now. Try another one'); });
 
 $('play').onclick = toggle;
 $('next').onclick = () => step(1);
@@ -433,7 +433,7 @@ if ('mediaSession' in navigator) {
 
 renderState();
 const last = store.get('radio.last', null);
-if (last?.url) { current = last; setNowPlaying(last); setState('לחץ על נגן כדי להמשיך'); }
+if (last?.url) { current = last; setNowPlaying(last); setState('Tap play to resume'); }
 load();
 document.fonts?.ready.then(() => { $('plate').innerHTML = st.plate(); });
 }
