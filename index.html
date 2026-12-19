@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-state="arizona">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arizona Radio</title>
-<meta name="description" content="נגן רדיו לתחנות מאריזונה, בעיצוב לוחית הרישוי של אריזונה.">
-<meta name="theme-color" content="#1f1030">
+<meta name="description" content="נגן רדיו לתחנות מאריזונה, קליפורניה, נבדה, ניו מקסיקו, קולורדו ויוטה, בעיצוב לוחיות הרישוי של כל מדינה.">
+<meta name="theme-color" content="#1f1030" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,100 +15,84 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Heebo:wght@400;500;700&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1f1030;--deep:#170b24;--card:#2c1640;--line:#43255c;--ink:#fff3e6;--soft:#d9bfd6;--sun:#ffb05c;--rose:#e0567a;--hot:#ff7a3d}
+/* One palette per state; the plate at the top sets the mood for the whole page */
+:root{color-scheme:dark;--bg:#1f1030;--deep:#170b24;--c1:#3a1b52;--c2:#24112f;--line:#43255c;--ink:#fff3e6;--soft:#d9bfd6;--acc:#ffb05c;--acc2:#ff7a3d;--accInk:#2a1533;--l1:#e0567a;--l2:#ffb05c}
+[data-state=california]{--bg:#0f1d3a;--deep:#0a1530;--c1:#1d3260;--c2:#122244;--line:#2b4275;--ink:#f4f6fb;--soft:#b9c8e6;--acc:#ff5a64;--acc2:#d3172d;--accInk:#fff;--l1:#1d3fa0;--l2:#e63946}
+[data-state=nevada]{--bg:#12263b;--deep:#0c1c2d;--c1:#1f3c5c;--c2:#152c45;--line:#2c4a66;--ink:#f2f7fb;--soft:#b8cde0;--acc:#a9dcff;--acc2:#5fb3e8;--accInk:#0b2036;--l1:#2f6fae;--l2:#9fd3f5}
+[data-state=new-mexico]{--bg:#2a0f0b;--deep:#1f0a07;--c1:#4a1a12;--c2:#2f110c;--line:#5e2a1e;--ink:#fff6e0;--soft:#f0cdb0;--acc:#ffd84a;--acc2:#f7c417;--accInk:#7a0d14;--l1:#c8102e;--l2:#ffd23f}
+[data-state=colorado]{--bg:#0c2418;--deep:#081a11;--c1:#17432d;--c2:#0f2d1f;--line:#24533a;--ink:#f1faf4;--soft:#c4e0cf;--acc:#ffffff;--acc2:#cfeede;--accInk:#0e4a2b;--l1:#1f5e3b;--l2:#7fbf95}
+[data-state=utah]{--bg:#1a2340;--deep:#121a31;--c1:#2a345c;--c2:#1c2546;--line:#34406b;--ink:#f7f3ee;--soft:#c9d2ea;--acc:#f39a5b;--acc2:#d9582b;--accInk:#2a1408;--l1:#d9582b;--l2:#f6b26b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
+html{transition:background-color .4s}
 body{font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 header{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 0}
-header svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 22px #0009)}
-header .st{font:700 78px "Barlow Condensed",Impact,sans-serif;fill:#8a1c2b;letter-spacing:10px}
-header .num{font:700 230px/1 "Barlow Condensed",Impact,sans-serif;fill:#8a1c2b;letter-spacing:6px;paint-order:stroke;stroke:#fff5e0;stroke-width:6}
-header .gc{font:600 42px "Barlow Condensed",Impact,sans-serif;fill:#fdf1c7;letter-spacing:8px}
-header .sub{margin:14px 0 0;text-align:center;color:#ffe2c4;font-weight:500}
+#plate svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 22px #0009)}
+.pl{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700}
+.num{font-size:230px;letter-spacing:6px}
+.script{font-family:Yellowtail,cursive;font-weight:400}
+
+.states{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none;direction:ltr}
+.states button{flex:none;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;font-weight:600;display:flex;align-items:center;gap:8px}
+.states b{font:700 15px "Barlow Condensed",sans-serif;opacity:.7}
+.states button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.states button[aria-pressed=true] b{opacity:1}
 
 main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
 
-.player{position:relative;margin-top:18px;background:linear-gradient(160deg,#3a1b52,#24112f);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 18px 40px #0008}
-.art{width:92px;height:92px;border-radius:18px;background:linear-gradient(#d6455d,#ffb05c);display:grid;place-items:center;font:400 24px Rye,serif;color:#2a1533;overflow:hidden}
-.art img{width:100%;height:100%;object-fit:cover;background:#fff}
+.player{position:relative;margin-top:14px;background:linear-gradient(160deg,var(--c1),var(--c2));border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 18px 40px #0008}
+.art,.logo{background:linear-gradient(var(--l1),var(--l2));display:grid;place-items:center;font:700 22px "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px #0006;overflow:hidden}
+.art{width:92px;height:92px;border-radius:18px;font-size:28px}
+.art img,.logo img{width:100%;height:100%;object-fit:cover;background:#fff}
 .np-label{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:8px}
-.dot{width:9px;height:9px;border-radius:50%;background:#6b5377}
+.dot{width:9px;height:9px;border-radius:50%;background:#ffffff40}
 .live .dot{background:#ff5a5a;box-shadow:0 0 0 4px #ff5a5a33}
 .np-name{font-size:22px;font-weight:700;line-height:1.2;margin:2px 0;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .np-tags{font-size:14px;color:var(--soft);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .controls{grid-column:1/-1;direction:ltr;display:flex;justify-content:center;align-items:center;gap:22px}
 .ctl{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#ffffff10;display:grid;place-items:center}
 .ctl svg{width:24px;height:24px;fill:currentColor}
-.play{width:76px;height:76px;border:0;background:linear-gradient(#ffb05c,#ff7a3d);color:#2a1533;box-shadow:0 8px 22px #ff7a3d55}
+.play{width:76px;height:76px;border:0;background:linear-gradient(var(--acc),var(--acc2));color:var(--accInk);box-shadow:0 8px 22px #0006}
 .play svg{width:34px;height:34px}
 
 .tools{margin-top:22px;display:grid;gap:12px}
 #q{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--deep);color:var(--ink);font-size:16px;padding:0 16px}
-#q::placeholder{color:#a58aa6}
+#q::placeholder{color:var(--soft);opacity:.7}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chips button{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:500}
-.chips button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2a1533}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 
 .status{margin:16px 2px 6px;color:var(--soft);font-size:14px}
 ul{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:10px 8px;border-radius:16px}
 li+li{border-top:1px solid #ffffff0d}
-li.on{background:#ff7a3d1f;border-color:transparent}
-li.on .nm{color:var(--sun)}
+li.on{background:#ffffff14}
+li.on .nm{color:var(--acc)}
 .pick{display:contents;text-align:right;background:none;border:0;padding:0}
-.logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(#e0567a,#ffb05c);display:grid;place-items:center;font:400 15px Rye,serif;color:#2a1533;overflow:hidden}
-.logo img{width:100%;height:100%;object-fit:cover;background:#fff}
+.logo{width:48px;height:48px;border-radius:12px;font-size:16px}
 .meta{display:block;min-width:0}
 .nm{display:block;font-weight:700;direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tg{display:block;font-size:13px;color:var(--soft);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.star{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:#7d6290}
+.star{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--soft);opacity:.6}
 .star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
-.star[aria-pressed=true]{color:var(--sun)}
+.star[aria-pressed=true]{color:var(--acc);opacity:1}
 .star[aria-pressed=true] svg{fill:currentColor}
-.retry{margin-top:10px;height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--sun);color:#2a1533;font-weight:700}
-footer{color:#9c83a0;font-size:13px;text-align:center;margin-top:28px}
-footer a{color:#d9bfd6}
+.retry{margin-top:10px;height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:var(--accInk);font-weight:700}
+footer{color:var(--soft);opacity:.75;font-size:13px;text-align:center;margin-top:28px}
+footer a{color:inherit}
 @media (prefers-reduced-motion:no-preference){.live .dot{animation:pulse 1.6s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px #ff5a5a00}}}
+@media (prefers-reduced-motion:reduce){html{transition:none}}
 </style>
 </head>
 <body>
 <header>
-  <svg viewBox="0 0 1200 600" role="img" aria-label="Arizona Radio">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fdf1c7"/><stop offset=".38" stop-color="#fbd27c"/><stop offset=".62" stop-color="#f39a4f"/><stop offset=".8" stop-color="#e2683f"/>
-      </linearGradient>
-      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a7cb8"/><stop offset="1" stop-color="#7a5fa3"/></linearGradient>
-      <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d4a8f"/><stop offset="1" stop-color="#3f3170"/></linearGradient>
-      <clipPath id="plate"><rect x="14" y="14" width="1172" height="572" rx="44"/></clipPath>
-    </defs>
-    <rect x="4" y="4" width="1192" height="592" rx="52" fill="#d9d4cc"/>
-    <g clip-path="url(#plate)">
-      <rect width="1200" height="600" fill="url(#sky)"/>
-      <path d="M0 430 L110 360 L190 384 L290 330 L380 372 L470 352 L560 392 L660 340 L760 366 L860 318 L960 362 L1060 344 L1200 380 V600 H0Z" fill="url(#far)"/>
-      <path d="M0 470 L80 446 H210 V420 H340 V446 L430 462 L560 440 L660 458 H780 V430 H900 V454 L1020 470 L1200 448 V600 H0Z" fill="url(#near)"/>
-      <path d="M0 520 Q300 496 620 514 T1200 506 V600 H0Z" fill="#33275e"/>
-      <g fill="#2f6b3a">
-        <path d="M150 560 V250 a26 26 0 0 1 52 0 V560Z"/>
-        <path d="M150 430 h-44 a22 22 0 0 1-22-22 V330 a19 19 0 0 1 38 0 v66 h28Z"/>
-        <path d="M202 392 h36 v-84 a19 19 0 0 1 38 0 v104 a22 22 0 0 1-22 22 h-52Z"/>
-      </g>
-      <g fill="#24542d"><path d="M178 560 V250 a26 26 0 0 1 24 26 V560Z"/></g>
-    </g>
-    <rect x="14" y="14" width="1172" height="572" rx="44" fill="none" stroke="#8a1c2b" stroke-width="8"/>
-    <rect x="30" y="30" width="1140" height="540" rx="32" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
-    <g fill="#6d6458"><circle cx="300" cy="62" r="13"/><circle cx="900" cy="62" r="13"/><circle cx="300" cy="538" r="13"/><circle cx="900" cy="538" r="13"/></g>
-    <g fill="#f4efe6"><circle cx="296" cy="58" r="5"/><circle cx="896" cy="58" r="5"/><circle cx="296" cy="534" r="5"/><circle cx="896" cy="534" r="5"/></g>
-    <text x="600" y="112" text-anchor="middle" class="st">ARIZONA</text>
-    <text x="640" y="372" text-anchor="middle" class="num">AZ·RADIO</text>
-    <text x="600" y="555" text-anchor="middle" class="gc">GRAND CANYON STATE</text>
-  </svg>
-  <p class="sub">תחנות מפיניקס, טוסון ופלאגסטף</p>
+  <div id="plate" role="img" aria-label="לוחית רישוי"></div>
+  <nav class="states" id="states" aria-label="בחירת מדינה"></nav>
 </header>
 
 <main>
@@ -116,7 +100,7 @@ footer a{color:#d9bfd6}
     <div class="art" id="art">AZ</div>
     <div>
       <div class="np-label"><span class="dot"></span><span id="state">בחר תחנה מהרשימה</span></div>
-      <div class="np-name" id="npName">Arizona Radio</div>
+      <div class="np-name" id="npName">Radio</div>
       <div class="np-tags" id="npTags">&nbsp;</div>
     </div>
     <div class="controls">
@@ -127,14 +111,14 @@ footer a{color:#d9bfd6}
   </section>
 
   <section class="tools">
-    <input id="q" type="search" placeholder="חיפוש תחנה, למשל KTAR או country" autocomplete="off" aria-label="חיפוש תחנה">
+    <input id="q" type="search" placeholder="חיפוש תחנה או סגנון" autocomplete="off" aria-label="חיפוש תחנה">
     <div class="chips" id="chips" role="toolbar" aria-label="סינון לפי סגנון"></div>
   </section>
 
   <div class="status" id="status" role="status">טוען תחנות…</div>
   <ul id="list"></ul>
 
-  <footer>רשימת התחנות מגיעה מהמאגר הפתוח <a href="https://www.radio-browser.info" rel="noopener">radio-browser.info</a></footer>
+  <footer>רשימות התחנות מגיעות מהמאגר הפתוח <a href="https://www.radio-browser.info" rel="noopener">radio-browser.info</a></footer>
 </main>
 
 <audio id="audio" preload="none" playsinline></audio>
@@ -142,17 +126,87 @@ footer a{color:#d9bfd6}
 <script>
 {
 const API = ['https://de1.api.radio-browser.info','https://fi1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info'];
-const PINNED = ['ktar news','kjzz','kbach','kpub','azpm npr','kxci','mega 97.1','k101','98.7 arizona sports','azpm classical','the ranch'];
+
+// Big commercial stations (iHeart, Hubbard) ranked by audience, kept in stations.json beside this page.
+// They lead each state's list; the open directory fills in the rest.
+let MAJOR = null;
+const majorReady = fetch('stations.json').then(r => r.json()).then(d => { MAJOR = d; }).catch(() => { MAJOR = {}; });
+
+// Shared plate parts: frame, bolts, and the big plate number
+const bolts = '<g fill="#6d6458"><circle cx="300" cy="62" r="13"/><circle cx="900" cy="62" r="13"/><circle cx="300" cy="538" r="13"/><circle cx="900" cy="538" r="13"/></g><g fill="#f4efe6"><circle cx="296" cy="58" r="5"/><circle cx="896" cy="58" r="5"/><circle cx="296" cy="534" r="5"/><circle cx="896" cy="534" r="5"/></g>';
+const frame = (art, edge) => `<svg viewBox="0 0 1200 600"><defs><clipPath id="pc"><rect x="14" y="14" width="1172" height="572" rx="44"/></clipPath></defs><rect x="4" y="4" width="1192" height="592" rx="52" fill="#d9d4cc"/><g clip-path="url(#pc)">${art}</g><rect x="14" y="14" width="1172" height="572" rx="44" fill="none" stroke="${edge}" stroke-width="8"/><rect x="30" y="30" width="1140" height="540" rx="32" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>${bolts}`;
+const num = (t, x, fill, halo) => `<text x="${x}" y="372" text-anchor="middle" class="pl num" fill="${fill}" stroke="${halo}" stroke-width="6" paint-order="stroke">${t}</text>`;
+const top = (t, fill, size = 78, sp = 10) => `<text x="600" y="112" text-anchor="middle" class="pl" font-size="${size}" letter-spacing="${sp}" fill="${fill}">${t}</text>`;
+const bottom = (t, fill, size = 42) => `<text x="600" y="555" text-anchor="middle" class="pl" font-size="${size}" letter-spacing="8" fill="${fill}">${t}</text>`;
+
+const STATES = [
+  { id:'arizona', name:'Arizona', he:'אריזונה', ab:'AZ', theme:'#1f1030',
+    plate: () => frame(`
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf1c7"/><stop offset=".38" stop-color="#fbd27c"/><stop offset=".62" stop-color="#f39a4f"/><stop offset=".8" stop-color="#e2683f"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a7cb8"/><stop offset="1" stop-color="#7a5fa3"/></linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d4a8f"/><stop offset="1" stop-color="#3f3170"/></linearGradient></defs>
+      <rect width="1200" height="600" fill="url(#g1)"/>
+      <path d="M0 430 L110 360 L190 384 L290 330 L380 372 L470 352 L560 392 L660 340 L760 366 L860 318 L960 362 L1060 344 L1200 380 V600 H0Z" fill="url(#g2)"/>
+      <path d="M0 470 L80 446 H210 V420 H340 V446 L430 462 L560 440 L660 458 H780 V430 H900 V454 L1020 470 L1200 448 V600 H0Z" fill="url(#g3)"/>
+      <path d="M0 520 Q300 496 620 514 T1200 506 V600 H0Z" fill="#33275e"/>
+      <g fill="#2f6b3a"><path d="M150 560 V250 a26 26 0 0 1 52 0 V560Z"/><path d="M150 430 h-44 a22 22 0 0 1-22-22 V330 a19 19 0 0 1 38 0 v66 h28Z"/><path d="M202 392 h36 v-84 a19 19 0 0 1 38 0 v104 a22 22 0 0 1-22 22 h-52Z"/></g>
+      <path d="M178 560 V250 a26 26 0 0 1 24 26 V560Z" fill="#24542d"/>`, '#8a1c2b')
+      + top('ARIZONA','#8a1c2b') + num('AZ·RADIO',640,'#8a1c2b','#fff5e0') + bottom('GRAND CANYON STATE','#fdf1c7') + '</svg>' },
+
+  { id:'california', name:'California', he:'קליפורניה', ab:'CA', theme:'#0f1d3a',
+    plate: () => frame(`
+      <rect width="1200" height="600" fill="#fbfbf8"/>`, '#9aa3b5')
+      + `<text x="600" y="150" text-anchor="middle" class="script" font-size="120" fill="#c8102e">California</text>`
+      + num('CA·RADIO',600,'#1a2a6c','#fbfbf8') + bottom('dmv.ca.gov','#1a2a6c',38) + '</svg>' },
+
+  { id:'nevada', name:'Nevada', he:'נבדה', ab:'NV', theme:'#12263b',
+    plate: () => frame(`
+      <defs><linearGradient id="n1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e6fb5"/><stop offset=".45" stop-color="#8cc4ec"/><stop offset=".75" stop-color="#eaf4fb"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+      <rect width="1200" height="600" fill="url(#n1)"/>
+      <path d="M0 430 L140 330 L220 370 L330 280 L430 350 L520 310 L640 380 L760 290 L870 350 L980 300 L1100 360 L1200 320 V600 H0Z" fill="#9fb0c2" opacity=".75"/>
+      <path d="M0 470 L120 420 L260 450 L400 400 L560 450 L720 410 L880 455 L1040 420 L1200 450 V600 H0Z" fill="#c9d5e1"/>
+      <path d="M330 280 l-26 34 l20 -6 l12 14 l14 -18 Z M760 290 l-24 30 l18 -4 l10 12 l14 -16Z" fill="#fff" opacity=".85"/>`, '#13325b')
+      + top('NEVADA','#ffffff') + num('NV·RADIO',600,'#13325b','#ffffff') + bottom('HOME MEANS NEVADA','#13325b') + '</svg>' },
+
+  { id:'new-mexico', name:'New Mexico', he:'ניו מקסיקו', ab:'NM', theme:'#2a0f0b',
+    plate: () => frame(`
+      <rect width="1200" height="600" fill="#f7d117"/>
+      <g transform="translate(190 330)" fill="#c8102e">
+        <circle r="62"/>
+        ${[0,90,180,270].map(a => `<g transform="rotate(${a})">${[-27,-9,9,27].map((o,i) => `<rect x="${o-5}" y="${-150 + (i===0||i===3 ? 22 : 0)}" width="10" height="${i===0||i===3 ? 62 : 84}" rx="3"/>`).join('')}</g>`).join('')}
+      </g>`, '#c8102e')
+      + top('NEW MEXICO','#c8102e',74,8) + num('NM·RADIO',660,'#b2001f','#f7d117') + bottom('LAND OF ENCHANTMENT','#c8102e') + '</svg>' },
+
+  { id:'colorado', name:'Colorado', he:'קולורדו', ab:'CO', theme:'#0c2418',
+    plate: () => frame(`
+      <rect width="1200" height="600" fill="#ffffff"/>
+      <path d="M0 0 H1200 V150 L1120 120 L1050 170 L960 100 L880 160 L800 110 L720 175 L640 95 L560 165 L480 120 L400 170 L320 105 L240 165 L160 125 L80 170 L0 130Z" fill="#1f5e3b"/>
+      <path d="M960 100 l-30 36 l22 -6 l8 14 l14 -20Z M640 95 l-32 40 l24 -8 l10 16 l14 -24Z M320 105 l-28 34 l20 -6 l10 14 l12 -20Z" fill="#ffffff"/>`, '#1f5e3b')
+      + `<text x="600" y="82" text-anchor="middle" class="pl" font-size="66" letter-spacing="12" fill="#ffffff">COLORADO</text>`
+      + num('CO·RADIO',600,'#1f5e3b','#ffffff') + '</svg>' },
+
+  { id:'utah', name:'Utah', he:'יוטה', ab:'UT', theme:'#1a2340',
+    plate: () => frame(`
+      <defs><linearGradient id="u1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa8dc"/><stop offset=".55" stop-color="#cfe2f1"/><stop offset=".8" stop-color="#f6e3c4"/></linearGradient>
+      <linearGradient id="u2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e07a3c"/><stop offset="1" stop-color="#b5482a"/></linearGradient></defs>
+      <rect width="1200" height="600" fill="url(#u1)"/>
+      <path d="M0 500 Q300 470 600 492 T1200 480 V600 H0Z" fill="#d9a066"/>
+      <path d="M90 520 C90 380 110 270 170 220 C230 175 300 190 330 260 C352 312 350 420 350 520 H300 C302 430 296 330 272 290 C250 255 210 252 186 288 C158 330 146 420 146 520Z" fill="url(#u2)"/>
+      <path d="M170 220 C230 175 300 190 330 260 L320 262 C292 206 236 196 182 232Z" fill="#f3a46a"/>`, '#1d2f5e')
+      + top('UTAH','#1d2f5e',86,14) + num('UT·RADIO',660,'#1d2f5e','#ffffff') + bottom('LIFE ELEVATED','#1d2f5e') + '</svg>' },
+];
+
 const GENRES = [
   ['all','הכול'],['fav','מועדפים'],
   ['country','קאנטרי',/country/],
-  ['rock','רוק',/rock|alternative|metal|grunge/],
+  ['rock','רוק',/rock|alternative|metal|grunge|aaa|triple a/],
   ['hits','להיטים',/pop|top ?40|hits|chr|adult contemporary|\bac\b|80s|90s|oldies/],
   ['news','חדשות ושיחות',/news|talk|sport|npr|public radio/],
   ['jazz','קלאסית וג׳אז',/classical|jazz|blues/],
   ['latin','בספרדית',/spanish|latin|latino|mexican|regional|tejano|español|espanol|banda/],
 ];
-const JUNK = new Set(['arizona','az','united states','usa','us','america','radio','fm','am']);
+const JUNK = new Set(['united states','usa','us','america','radio','fm','am',...STATES.flatMap(s => [s.name.toLowerCase(), s.ab.toLowerCase()])]);
+
 const $ = id => document.getElementById(id);
 const audio = $('audio');
 const store = {
@@ -161,15 +215,23 @@ const store = {
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+let st = STATES.find(s => s.id === location.hash.slice(1)) || STATES.find(s => s.id === store.get('radio.state')) || STATES[0];
 let stations = [];
-let favs = new Set(store.get('az.favs', []));
+let favs = store.get('radio.favs', []);            // whole station objects, so favourites work across states
+const legacyFavs = new Set(store.get('az.favs', []));
 let genre = store.get('az.genre', 'all');
 let query = '';
 let current = null;
 let visible = [];
+let loadToken = 0;
 
+const isFav = id => favs.some(f => f.id === id);
 const callSign = s => (s.name.match(/\b[KW][A-Z]{2,4}\b/) || [])[0] || '';
-const initials = s => callSign(s) || s.name.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'AZ';
+const initials = s => callSign(s) || s.name.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase() || st.ab;
+const onAir = s => {
+  if (/\b[KW][A-Z]{2,3}(-(FM|AM|LP))?\b/.test(s.name)) return 1;
+  return (s.name.match(/\b\d{2,4}(\.\d)?\b/g) || []).some(n => (n >= 87.5 && n <= 108 && n.includes('.')) || (n >= 530 && n <= 1700)) ? 1 : 0;
+};
 const hay = s => (s.name + ' ' + s.tags).toLowerCase();
 
 function clean(list){
@@ -177,39 +239,53 @@ function clean(list){
   for (const r of list) {
     const url = (r.url_resolved || r.url || '').trim();
     if (!url.startsWith('https://')) continue;          // iOS blocks http audio on an https page
-    const name = (r.name || '').trim().replace(/\s+/g,' ').replace(/\s+(AAC\+?|MP3|OGG|HLS)(\s+\d+k?)?$/i,'');   // one entry per station, not per bitrate
-    const key = name.toLowerCase().replace(/\s+fm$/,'');
+    const name = (r.name || '').trim().replace(/\s+/g,' ').replace(/\s*\(\d+k?\s*(AAC\+?|MP3|OGG)\)\s*$/i,'').replace(/\s+(AAC\+?|MP3|OGG|HLS)(\s+\d+k?)?$/i,'');
+    const key = name.toLowerCase().replace(/\s+fm$/,'');   // one entry per station, not per bitrate
     if (!name || seen.has(key)) continue;
     seen.add(key);
     out.push({
       id: r.stationuuid, name, url,
       tags: (r.tags || '').split(',').map(t => t.trim()).filter(t => t && !JUNK.has(t.toLowerCase())).slice(0,4).join(' · '),
       logo: (r.favicon || '').startsWith('https://') ? r.favicon : '',
-      votes: (r.clickcount || 0) + (r.votes || 0)
+      pop: (r.clickcount || 0) * 3 + (r.votes || 0)
     });
   }
-  const pin = s => { const n = s.name.toLowerCase(), i = PINNED.findIndex(p => n.includes(p)); return i < 0 ? 99 : i; };
-  return out.sort((a,b) => pin(a) - pin(b) || b.votes - a.votes);
+  // Real FM/AM stations (a dial number or a K/W call sign) first, then internet-only streams; each by listens
+  return out.sort((a,b) => onAir(b) - onAir(a) || b.pop - a.pop);
 }
 
-async function fetchFrom(base){
-  const qs = s => `${base}/json/stations/search?state=${s}&countrycode=US&hidebroken=true&order=clickcount&reverse=true&limit=400`;
-  const res = await Promise.all(['Arizona'].map(s => fetch(qs(s)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
-  return res.flat();
+async function fetchState(base, s){
+  const u = `${base}/json/stations/search?state=${encodeURIComponent(s.name)}&countrycode=US&hidebroken=true&order=clickcount&reverse=true&limit=300`;
+  const r = await fetch(u); if (!r.ok) throw new Error(r.status);
+  return r.json();
 }
 
 async function load(){
-  const cached = store.get('az.stations', null);
-  if (cached?.length) { stations = cached; render(); }
-  setStatus(cached?.length ? 'מעדכן רשימה…' : 'טוען תחנות…');
-  for (const base of API.sort(() => Math.random() - .5)) {
+  const s = st, token = ++loadToken;
+  const key = 'radio.st.' + s.id;
+  const cached = store.get(key, null);
+  await majorReady;
+  if (token !== loadToken) return;
+  const major = (MAJOR[s.id] || []).map(x => ({ ...x, manual: true }));
+  const merge = list => {
+    const calls = new Set(major.map(x => x.call)), names = new Set(major.map(x => x.name.toLowerCase()));
+    return [...major, ...list.filter(x => !calls.has(callSign(x)) && !names.has(x.name.toLowerCase()))];
+  };
+  stations = merge(cached || []);
+  render();
+  setStatus(cached?.length ? `${visibleCount()} תחנות · מעדכן…` : 'טוען תחנות…');
+  for (const base of [...API].sort(() => Math.random() - .5)) {
     try {
-      const raw = await fetchFrom(base);
-      const list = clean(raw);
+      const list = clean(await fetchState(base, s));
+      if (token !== loadToken) return;                  // the user switched state meanwhile
       if (!list.length) continue;
-      stations = list; store.set('az.stations', list); render(); return;
+      store.set(key, list);
+      stations = merge(list);
+      for (const x of stations) if (legacyFavs.has(x.id) && !isFav(x.id)) { favs.push(x); store.set('radio.favs', favs); }
+      render(); return;
     } catch {}
   }
+  if (token !== loadToken) return;
   if (!stations.length) {
     $('status').innerHTML = 'לא הצלחתי לטעון את רשימת התחנות. בדוק חיבור לאינטרנט.<br><button class="retry" id="retry">נסה שוב</button>';
     $('retry').onclick = load;
@@ -217,55 +293,74 @@ async function load(){
 }
 
 function setStatus(t){ $('status').textContent = t; }
+const visibleCount = () => filtered().length;
 
 function filtered(){
   const g = GENRES.find(x => x[0] === genre);
-  return stations.filter(s =>
-    (genre === 'all' || (genre === 'fav' ? favs.has(s.id) : g?.[2]?.test(hay(s)))) &&
-    (!query || hay(s).includes(query)));
+  const base = genre === 'fav' ? favs : stations;
+  return base.filter(s => (genre === 'all' || genre === 'fav' || g?.[2]?.test(hay(s))) && (!query || hay(s).includes(query)));
 }
 
 function logoHTML(s, cls){
-  return `<span class="${cls}">${s.logo ? `<img src="${esc(s.logo)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(initials(s))}'))">` : esc(initials(s))}</span>`;
+  const t = esc(initials(s));
+  return `<span class="${cls}">${s.logo ? `<img src="${esc(s.logo)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${t}'))">` : t}</span>`;
+}
+
+function renderState(){
+  document.documentElement.dataset.state = st.id;
+  $('themeColor').content = st.theme;
+  $('plate').innerHTML = st.plate();
+  $('plate').setAttribute('aria-label', `לוחית רישוי של ${st.he}`);
+  $('states').innerHTML = STATES.map(s => `<button data-s="${s.id}" aria-pressed="${s.id === st.id}"><b>${s.ab}</b>${s.name}</button>`).join('');
+  if (!current) $('art').textContent = st.ab;
 }
 
 function render(){
   $('chips').innerHTML = GENRES.map(([k,l]) => `<button data-g="${k}" aria-pressed="${k===genre}">${l}</button>`).join('');
   visible = filtered();
-  setStatus(stations.length ? (visible.length ? `${visible.length} תחנות` : (genre === 'fav' ? 'עוד אין מועדפים. לחץ על הכוכב ליד תחנה.' : 'לא נמצאו תחנות')) : 'טוען תחנות…');
+  setStatus(stations.length || genre === 'fav'
+    ? (visible.length ? (genre === 'fav' ? `${visible.length} מועדפים` : `${visible.length} תחנות ב${st.he}, הפופולריות ראשונות`) : (genre === 'fav' ? 'עוד אין מועדפים. לחץ על הכוכב ליד תחנה.' : 'לא נמצאו תחנות'))
+    : 'טוען תחנות…');
   $('list').innerHTML = visible.map(s => `
-    <li class="${current?.id === s.id ? 'on' : ''}" data-id="${esc(s.id)}">
+    <li class="${current?.id === s.id ? 'on' : ''}">
       <button class="pick" data-play="${esc(s.id)}">
         ${logoHTML(s,'logo')}
-        <span class="meta"><span class="nm">${esc(s.name)}</span><span class="tg">${esc(s.tags || 'Arizona')}</span></span>
+        <span class="meta"><span class="nm">${esc(s.name)}</span><span class="tg">${esc(s.tags || s.state || st.name)}</span></span>
       </button>
-      <button class="star" data-fav="${esc(s.id)}" aria-pressed="${favs.has(s.id)}" aria-label="מועדף"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
+      <button class="star" data-fav="${esc(s.id)}" aria-pressed="${isFav(s.id)}" aria-label="מועדף"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
     </li>`).join('');
 }
 
-// Square artwork for the CarPlay / lock screen "Now Playing" view
+function switchState(id){
+  const s = STATES.find(x => x.id === id);
+  if (!s || s === st) return;
+  st = s; store.set('radio.state', s.id);
+  if (location.hash.slice(1) !== s.id) history.replaceState(null, '', '#' + s.id);
+  if (genre === 'fav') genre = 'all';
+  renderState(); load();
+}
+
+// Square artwork for the CarPlay / lock screen "Now Playing" view, in the station's state colours
 function artwork(s){
   const c = document.createElement('canvas'); c.width = c.height = 512;
-  const x = c.getContext('2d');
+  const x = c.getContext('2d'), cs = getComputedStyle(document.documentElement);
   const g = x.createLinearGradient(0,0,0,512);
-  g.addColorStop(0,'#2b1055'); g.addColorStop(.6,'#e0567a'); g.addColorStop(1,'#ffb05c');
+  g.addColorStop(0, cs.getPropertyValue('--l1').trim() || '#e0567a'); g.addColorStop(1, cs.getPropertyValue('--l2').trim() || '#ffb05c');
   x.fillStyle = g; x.fillRect(0,0,512,512);
-  x.fillStyle = '#ffd27a'; x.beginPath(); x.arc(256,330,120,Math.PI,0); x.fill();
-  x.fillStyle = '#2a1338'; x.fillRect(0,330,512,182);
-  x.fillStyle = '#fff3e6'; x.textAlign = 'center';
+  x.fillStyle = '#ffffff'; x.textAlign = 'center';
   const t = initials(s);
-  x.font = `bold ${t.length > 3 ? 120 : 150}px Georgia, serif`; x.fillText(t, 256, 250);
-  x.font = '36px Georgia, serif'; x.fillText('ARIZONA RADIO', 256, 430);
+  x.font = `bold ${t.length > 4 ? 110 : 150}px "Barlow Condensed", Impact, sans-serif`; x.fillText(t, 256, 290);
+  x.font = 'bold 40px "Barlow Condensed", Impact, sans-serif'; x.fillText((s.stName || st.name).toUpperCase() + ' RADIO', 256, 430);
   return c.toDataURL('image/png');
 }
 
 function setNowPlaying(s){
   $('npName').textContent = s.name;
-  $('npTags').textContent = s.tags || 'Arizona';
-  $('art').innerHTML = logoHTML(s,'').replace(/^<span class="">|<\/span>$/g,'');
+  $('npTags').textContent = s.tags || s.stName || st.name;
+  $('art').innerHTML = s.logo ? `<img src="${esc(s.logo)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(initials(s))}'))">` : esc(initials(s));
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: s.name, artist: 'Arizona Radio', album: s.tags || 'Live',
+      title: s.name, artist: (s.stName || st.name) + ' Radio', album: s.tags || 'Live',
       artwork: [{ src: artwork(s), sizes: '512x512', type: 'image/png' }]
     });
   }
@@ -281,13 +376,14 @@ function setState(t, live){
 
 function play(s){
   if (!s) return;
-  current = s; store.set('az.last', s.id);
-  setNowPlaying(s);
+  current = { ...s, stName: s.stName || st.name };
+  store.set('radio.last', current);
+  setNowPlaying(current);
   audio.src = s.url;
   setState('מתחבר…');
   audio.play().catch(() => setState('לחץ על נגן כדי להתחיל'));
   render();
-  fetch(`${API[0]}/json/url/${encodeURIComponent(s.id)}`).catch(() => {}); // counts the listen in the public directory
+  if (!s.manual) fetch(`${API[0]}/json/url/${encodeURIComponent(s.id)}`).catch(() => {}); // counts the listen in the public directory
 }
 
 function step(d){
@@ -299,7 +395,7 @@ function step(d){
 
 function toggle(){
   if (!current) return step(1);
-  if (audio.paused) { if (!audio.src) return play(current); audio.load(); audio.play().catch(() => {}); } // reload so a live stream resumes "now", not where it stopped
+  if (audio.paused) { if (!audio.src) return play(current); audio.load(); audio.play().catch(() => {}); } // reload so a live stream resumes "now"
   else audio.pause();
 }
 
@@ -313,11 +409,19 @@ $('next').onclick = () => step(1);
 $('prev').onclick = () => step(-1);
 $('q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); render(); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; genre = b.dataset.g; store.set('az.genre', genre); render(); });
+$('states').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) switchState(b.dataset.s); });
+addEventListener('hashchange', () => switchState(location.hash.slice(1)));
 $('list').addEventListener('click', e => {
   const f = e.target.closest('[data-fav]');
-  if (f) { const id = f.dataset.fav; favs.has(id) ? favs.delete(id) : favs.add(id); store.set('az.favs', [...favs]); render(); return; }
+  if (f) {
+    const id = f.dataset.fav;
+    if (isFav(id)) favs = favs.filter(x => x.id !== id);
+    else { const s = stations.find(x => x.id === id); if (s) favs.push({ ...s, stName: st.name }); }
+    legacyFavs.delete(id); store.set('az.favs', [...legacyFavs]);
+    store.set('radio.favs', favs); render(); return;
+  }
   const p = e.target.closest('[data-play]');
-  if (p) play(stations.find(s => s.id === p.dataset.play));
+  if (p) play((genre === 'fav' ? favs : stations).find(s => s.id === p.dataset.play));
 });
 
 if ('mediaSession' in navigator) {
@@ -327,10 +431,11 @@ if ('mediaSession' in navigator) {
   h('seekforward', null); h('seekbackward', null);
 }
 
-load().then(() => {
-  const last = stations.find(s => s.id === store.get('az.last'));
-  if (last && !current) { current = last; setNowPlaying(last); setState('לחץ על נגן כדי להמשיך'); render(); }
-});
+renderState();
+const last = store.get('radio.last', null);
+if (last?.url) { current = last; setNowPlaying(last); setState('לחץ על נגן כדי להמשיך'); }
+load();
+document.fonts?.ready.then(() => { $('plate').innerHTML = st.plate(); });
 }
 </script>
 </body>
