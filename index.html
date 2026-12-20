@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arizona Radio</title>
+<title>Plate Radio</title>
 <meta name="description" content="Live radio from all 50 US states and 150+ countries, each styled as its own license plate.">
 <meta name="theme-color" content="#1f1030" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="AZ Radio">
+<meta name="apple-mobile-web-app-title" content="Plate Radio">
 <link rel="apple-touch-icon" href="icon.png?v=2">
 <link rel="icon" href="icon.png?v=2">
 <link rel="manifest" href="manifest.json">
@@ -32,6 +32,10 @@ body{font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
+#notice{display:none;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:14px;padding:12px 14px;border-radius:14px;background:var(--acc);color:var(--accInk);font-size:15px;line-height:1.35}
+#notice.on{display:grid}
+#notice b{display:block}
+#notice button{width:36px;height:36px;border:0;border-radius:50%;background:#0002;font-size:20px;line-height:1}
 .app{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 #plate{aspect-ratio:2/1}
 #plate svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 22px #0009)}
@@ -133,6 +137,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
 <body>
 <div class="app">
   <section class="side">
+    <div id="notice" role="status"><div><b>New name & icon: Plate Radio</b>To get the new icon, remove this app from your Home Screen, then open the link in Safari and tap Share → Add to Home Screen.</div><button id="noticeX" aria-label="Dismiss">×</button></div>
     <div id="plate" role="img" aria-label="License plate"></div>
     <div class="where">
       <button id="pick" aria-haspopup="dialog"><span class="ab" id="pickAb">AZ</span><span class="t"><b id="pickName">Arizona</b><small id="pickSub">United States</small></span><span class="chg">Change</span></button>
@@ -447,7 +452,7 @@ function renderPlace(){
   const recent = store.get('radio.recent', ['arizona','california','nevada','new-mexico','colorado','utah']);
   $('recent').innerHTML = recent.map(id => BY[id]).filter(Boolean).map(r => `<button data-p="${r.id}" aria-pressed="${r.id === p.id}"><b>${esc(r.ab)}</b>${esc(r.name)}</button>`).join('');
   if (!current) $('art').textContent = p.ab;
-  document.title = `${p.name} Radio`;
+  document.title = `${p.name} · Plate Radio`;
 }
 
 function go(id){
@@ -586,6 +591,16 @@ if ('mediaSession' in navigator) {
   h('play', toggle); h('pause', () => audio.pause());
   h('nexttrack', () => step(1)); h('previoustrack', () => step(-1));
   h('seekforward', null); h('seekbackward', null);
+}
+
+// Home-screen copies keep the name and icon they were added with. Tell people who added
+// the app before the rename (they have data from earlier versions) how to refresh it, once.
+{
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let old = false;
+  try { old = ['az.genre','az.favs','az.stations','az.last','radio.state','radio.last','radio.favs'].some(k => localStorage.getItem(k) !== null); } catch {}
+  if (standalone && old && !store.get('radio.renameNotice', false)) $('notice').classList.add('on');
+  $('noticeX').onclick = () => { $('notice').classList.remove('on'); store.set('radio.renameNotice', true); };
 }
 
 (async () => {
