@@ -64,6 +64,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .dot{width:9px;height:9px;border-radius:50%;background:#ffffff40}
 .live .dot{background:#ff5a5a;box-shadow:0 0 0 4px #ff5a5a33}
 .np-name{font-size:22px;font-weight:700;line-height:1.2;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-song{font-size:16px;font-weight:600;line-height:1.3;color:var(--acc);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.np-song[hidden]{display:none}
+.np-song::before{content:"♪ "}
 .np-tags{font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .controls{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:22px}
 .ctl{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#ffffff10;display:grid;place-items:center}
@@ -149,7 +152,8 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
       <div>
         <div class="np-label"><span class="dot"></span><span id="state">Pick a station from the list</span></div>
         <div class="np-name" id="npName">Radio</div>
-        <div class="np-tags" id="npTags">&nbsp;</div>
+        <div class="np-song" id="npSong" dir="auto" hidden></div>
+        <div class="np-tags" id="npTags" dir="auto">&nbsp;</div>
       </div>
       <div class="controls">
         <button class="ctl" id="prev" aria-label="Previous station"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
@@ -503,16 +507,113 @@ function artwork(s){
 
 function setNowPlaying(s){
   $('npName').textContent = s.name;
-  $('npTags').textContent = s.tags || s.placeName || place.name;
   const t = esc(initials(s));
   $('art').innerHTML = s.logo ? `<img src="${esc(s.logo)}" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="${t}">` : t;
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: s.name, artist: (s.placeName || place.name) + ' Radio', album: s.tags || 'Live',
-      artwork: [{ src: artwork(s), sizes: '512x512', type: 'image/png' }]
-    });
-  }
+  setSong(s, null);
 }
+
+// Shows the song when the station reports one, otherwise the station's own details.
+let art = { id: null, src: '' };
+function setSong(s, song){
+  $('npSong').hidden = !song;
+  $('npSong').textContent = song ? song.title : '';
+  $('npTags').textContent = song?.artist || s.tags || s.placeName || place.name;
+  if (!('mediaSession' in navigator)) return;
+  if (art.id !== s.id) art = { id: s.id, src: artwork(s) };
+  const where = (s.placeName || place.name) + ' Radio';
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: song ? song.title : s.name,
+    artist: song ? (song.artist || s.name) : where,
+    album: song ? s.name : (s.tags || 'Live'),
+    artwork: [{ src: art.src, sizes: '512x512', type: 'image/png' }]
+  });
+}
+
+/* ---------- song titles ---------- */
+// Three places a station may publish its current song. Each returns {title, artist} or null.
+const NOT_SONG = /\b(advert\w*|commercials?|ad break|spot ?block|unknown|untitled|powered by)\b|https?:|www\.|\.(com|net|fm|org)\b|="/i;
+function song(title, artist, s){
+  const tidy = t => String(t || '').replace(/&amp;/g,'&').replace(/&(#0?39|apos);/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
+  title = tidy(title); artist = tidy(artist);
+  if (!/\p{L}/u.test(title + artist) || !title || NOT_SONG.test(title) || NOT_SONG.test(artist)) return null;
+  if (title.toLowerCase() === s.name.toLowerCase()) return null;
+  return { title, artist };
+}
+async function songIheart(s, id, signal){
+  const r = await fetch(`https://us.api.iheart.com/api/v3/live-meta/stream/${id}/currentTrackMeta?defaultMetadata=true`, { signal, cache: 'no-store' });
+  if (r.status !== 200) return null;                    // 204: talk, ads or a break
+  const j = await r.json();
+  return song(j.title, j.artist, s);
+}
+async function songTriton(s, mount, signal){
+  const r = await fetch(`https://np.tritondigital.com/public/nowplaying?mountName=${encodeURIComponent(mount)}&numberToFetch=1&eventType=track`, { signal, cache: 'no-store' });
+  if (!r.ok) return null;
+  const x = new DOMParser().parseFromString(await r.text(), 'text/xml');
+  const get = k => x.querySelector(`property[name="${k}"]`)?.textContent || '';
+  const age = Date.now() - Number(get('cue_time_start'));
+  if (!(age < 8 * 60e3)) return null;                   // stopped reporting: don't show an old song
+  return song(get('cue_title'), get('track_artist_name'), s);
+}
+// Icecast/Shoutcast streams carry the title inside the audio. Read just enough to find it, then hang up.
+async function songStream(s, signal){
+  const ac = new AbortController(), stop = () => ac.abort();
+  signal.addEventListener('abort', stop);
+  const timer = setTimeout(stop, 9000);
+  try {
+    const r = await fetch(s.url, { signal: ac.signal, headers: { 'Icy-MetaData': '1' }, cache: 'no-store' });
+    if (!r.ok || /mpegurl/i.test(r.headers.get('content-type') || '')) throw new Error('no titles');
+    const rd = r.body.getReader(), raw = new TextDecoder('x-user-defined');   // keeps every byte
+    let buf = '', n = 0;
+    while (n < 100000) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      n += value.length; buf += raw.decode(value, { stream: true });
+      const m = buf.match(/StreamTitle='([^\0]*?)';/);
+      if (!m) continue;
+      const bytes = Uint8Array.from(m[1], c => c.charCodeAt(0) & 255);
+      let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch { t = new TextDecoder(s.placeName === 'Israel' ? 'windows-1255' : 'windows-1252').decode(bytes); }
+      const k = t.indexOf(' - ');
+      return k > 0 ? song(t.slice(k + 3), t.slice(0, k), s) : song(t, '', s);
+    }
+    throw new Error('no titles');
+  } finally { clearTimeout(timer); signal.removeEventListener('abort', stop); stop(); }
+}
+
+const strikes = {};      // stations whose stream turned out to carry no titles
+let songJob = null;
+function songsStop(){ clearTimeout(songJob?.timer); songJob?.ac.abort(); songJob = null; }
+function songsStart(s){
+  if (songJob?.id === s.id) return;
+  songsStop();
+  const ih = (s.url.match(/ihrhls\.com\/zc(\d+)/) || String(s.id).match(/^ih(\d+)$/) || [])[1];
+  const mount = /streamtheworld\.com/.test(s.url) ? new URL(s.url).pathname.split('/').pop().replace(/\.\w+$/, '') : '';
+  const direct = !/ihrhls\.com|streamtheworld\.com|\.m3u8/i.test(s.url);
+  const job = songJob = { id: s.id, ac: new AbortController(), timer: 0 };
+  let fails = 0;
+  const tick = async () => {
+    clearTimeout(job.timer);
+    if (job.busy || songJob !== job) return;
+    job.busy = true;
+    let found = null, failed = false, wait = 20e3;
+    const tryIt = async f => { try { found = await f(); } catch { failed = true; } };
+    if (mount) await tryIt(() => songTriton(s, mount, job.ac.signal));
+    if (!found && ih) await tryIt(() => songIheart(s, ih, job.ac.signal));
+    if (!found && direct && !(strikes[s.id] >= 2) && songJob === job) {
+      wait = 30e3;
+      try { found = await songStream(s, job.ac.signal); strikes[s.id] = 0; }
+      catch { if (songJob === job) strikes[s.id] = (strikes[s.id] || 0) + 1; }
+    }
+    job.busy = false;
+    if (songJob !== job) return;                        // stopped or switched station meanwhile
+    fails = failed && !found ? fails + 1 : 0;
+    const key = found ? found.title + '\n' + found.artist : '';
+    if (key !== (job.key || '') && (found || !failed || fails > 2)) { job.key = key; setSong(s, found); }
+    if (mount || ih || (direct && !(strikes[s.id] >= 2))) job.timer = setTimeout(tick, wait);
+  };
+  job.tick = tick; tick();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) songJob?.tick(); });
 
 function setState(t, live){
   $('state').textContent = t;
@@ -526,6 +627,7 @@ function play(s){
   if (!s) return;
   current = { ...s, placeName: s.placeName || place.name };
   store.set('radio.last', current);
+  songsStop();
   setNowPlaying(current);
   audio.src = s.url;
   setState('Connecting…');
@@ -547,9 +649,9 @@ function toggle(){
   else audio.pause();
 }
 
-audio.addEventListener('playing', () => setState('Live', true));
+audio.addEventListener('playing', () => { setState('Live', true); if (current) songsStart(current); });
 audio.addEventListener('waiting', () => setState('Buffering…', true));
-audio.addEventListener('pause',   () => setState('Paused'));
+audio.addEventListener('pause',   () => { setState('Paused'); if (songJob) { songsStop(); setSong(current, null); } });
 audio.addEventListener('error',   () => { if (current && audio.src) setState('Station unavailable right now. Try another one'); });
 
 $('play').onclick = toggle;
