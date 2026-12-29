@@ -67,6 +67,7 @@ h2{margin:0;font-weight:400;font-size:36px;line-height:1.05;text-align:center}
 .go{background:var(--red);color:#fff;font-size:25px;min-height:62px;border-radius:18px;box-shadow:0 6px 0 #7d0f1a;padding:8px 14px}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 #7d0f1a}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg small{display:block;font-size:12px;line-height:1.1;opacity:.8}#mode{grid-template-columns:repeat(3,minmax(0,1fr))}#mode button{font-size:19px;line-height:1.15;padding:4px 2px}
 .seg button{min-height:46px;border-radius:14px;background:#ecdcb9;padding:4px 8px}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
 .big{text-align:center;font-size:76px;line-height:.9;color:var(--red)}
@@ -89,7 +90,7 @@ h2{margin:0;font-weight:400;font-size:36px;line-height:1.05;text-align:center}
     </div>
     <p class="fine" style="font-size:14px">לחיצה שנייה באוויר יורה שוב. יש 3 כאלה, ואוספים עוד בדרך.</p>
     <div id="skins"></div>
-    <div class="seg" id="mode"><button data-m="0" aria-pressed="true">רגוע, עם תה</button><button data-m="1" aria-pressed="false">מהר, החתונה מתחילה</button></div>
+    <div class="seg" id="mode" role="group" aria-label="רמת קושי"><button data-m="0" aria-pressed="false">קל<small>רגוע, עם תה</small></button><button data-m="1" aria-pressed="true">בינוני<small>כמו בכפר</small></button><button data-m="2" aria-pressed="false">קשה<small>החתונה מתחילה</small></button></div>
     <p class="mis"></p>
     <button class="go" id="start">יאללה, מתחילים</button>
   </div>
@@ -105,7 +106,7 @@ h2{margin:0;font-weight:400;font-size:36px;line-height:1.05;text-align:center}
 <section class="ov dim" id="over" hidden><div class="card">
   <h2 id="ot">נפלת, חביבי</h2>
   <div class="big"><span id="of">0</span><small>קומות של כבשים</small></div>
-  <div class="row"><div><span id="os">0</span>נקודות</div><div><span id="oc">0</span>קומבו הכי טוב</div><div><span id="ob">0</span>שיא קומות</div></div>
+  <div class="row"><div><span id="os">0</span>נקודות</div><div><span id="oc">0</span>קומבו הכי טוב</div><div><span id="ob">0</span><i id="om" style="font-style:normal">שיא קומות</i></div></div>
   <p style="margin:0;text-align:center" id="oq"></p>
   <p class="mis"></p>
   <button class="go" id="again">עוד סיבוב</button>
@@ -114,6 +115,6 @@ h2{margin:0;font-weight:400;font-size:36px;line-height:1.05;text-align:center}
 </main>
 <script src="audio.js"></script>
 <script src="art.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

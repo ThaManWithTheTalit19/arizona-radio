@@ -3,8 +3,13 @@ const $ = id => document.getElementById(id), cv = $('cv'), c = cv.getContext('2d
 const W = 400, GAP = 84, WALL = 13, TAU = Math.PI * 2, MAXP = 3;
 const store = { get(k, d) { try { return localStorage.getItem('yk_' + k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('yk_' + k, v); } catch (e) {} } };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // scroll speed = base + floors * up, capped; fast: how much the whole game speeds up at the top
-const MODES = [{ base: 20, up: .5, max: 84, from: 5, fast: .16, hard: .7 }, { base: 38, up: .85, max: 122, from: 3, fast: .3, hard: 1 }];
+// hard: how mean the sheep get; wide: extra sheep width; pat: how patient the sheep are; foe: time between chickens and melons; wind: storm strength
+const MODES = [
+  { name: 'קל', base: 13, up: .17, max: 44, from: 8, fast: .04, hard: .28, wide: 14, pat: 1.6, foe: 1.9, wind: .35 },
+  { name: 'בינוני', base: 20, up: .5, max: 84, from: 5, fast: .16, hard: .7, wide: 0, pat: 1, foe: 1, wind: 1 },
+  { name: 'קשה', base: 38, up: .85, max: 122, from: 3, fast: .3, hard: 1, wide: 0, pat: 1, foe: 1, wind: 1 }];
 const WORLDS = ['החתונה', 'השוק', 'המדבר', 'העננים', 'הסופה', 'החלל', 'ארץ הכנאפה', 'הדיסקו'];
 // [voice clip, big text, Hebrew line]
 const PHRASES = [['akbar', 'الله أكبر!', 'אללה וואכבר!'], ['hamd', 'الحمد لله!', 'אלחמדולילה!'], ['berfect', 'BERFECT!', 'ורי ורי ברפקט!'], ['mashallah', 'ما شاء الله!', 'מאשאללה!'], ['yalla', 'يلا يلا حبيبي!', 'יאללה יאללה חביבי!'], ['bower', 'BIG BOWER!', 'ביג באוור!'], ['salam', 'يا سلام!', 'יא סלאם!'], ['subhan', 'سبحان الله!', 'סובחאן אללה!'], ['barty', 'HABBY BARTY!', 'האבי בארטי!'], ['wallah', 'والله العظيم!', 'וואללה אל־עזים!'], ['mumtaz', 'ممتاز!', 'מומתאז!'], ['suber', 'SUBER!', 'סובר!'], ['inshallah', 'إن شاء الله!', 'אינשאללה!'], ['ahlan', 'أهلا وسهلا!', 'אהלן וסהלן!'], ['bizza', 'BIZZA!', 'ביזה בברוני!']];
@@ -21,13 +26,16 @@ const LINES = {
 const COMBO = ['', '', 'אחלה!', 'סחתיין!', 'וואו, יא עלי!', 'טירוף!', 'הכבשים בהלם!', 'אגדה של הכפר!'];
 const MISSIONS = [['הגיעו לקומה 15', 'top', 15], ['אספו 3 מנות אוכל בסיבוב', 'food', 3], ['עשו קומבו של 6', 'combo', 6], ['צלו תרנגולת ביריה', 'chick', 1], ['קפצו על 5 כבשים עם בלונים בסיבוב', 'once', 5], ['הגיעו לקומה 40', 'top', 40], ['שתו קפה פעמיים בסיבוב', 'coffee', 2], ['עשו קומבו של 12', 'combo', 12], ['הגיעו לקומה 20 בלי יריה כפולה', 'pure', 20], ['צלו 4 תרנגולות בסיבוב', 'chick', 4], ['הגיעו לקומה 80', 'top', 80], ['השיגו 3,000 נקודות', 'score', 3000], ['הגיעו לקומה 120, לדיסקו עוד קצת', 'top', 120], ['עשו קומבו של 20', 'combo', 20], ['הגיעו לקומה 160', 'top', 160]];
 const SKINS = [['אבו־כבש', 0], ['הדוד מהצפון', 25], ['החתן', 60], ['אסטרונאוט', 100]];
-let mode = +store.get('mode', 0), best = +store.get('best', 0), mis = +store.get('mis', 0), skin = +store.get('skin', 0), state = 'menu';
+// The first version had two speeds (0, 1); they live on as medium and hard, together with their record.
+if (store.get('lvl', null) === null) { const m = store.get('mode', '0') === '1' ? 2 : 1; store.set('lvl', m); store.set('best_' + m, store.get('best', 0)); }
+const recs = MODES.map((_, i) => +store.get('best_' + i, 0));   // record per level; `best` is the highest of all and opens the characters
+let mode = clamp(+store.get('lvl', 1) | 0, 0, 2), best = +store.get('best', 0), mis = +store.get('mis', 0), skin = +store.get('skin', 0), state = 'menu';
 const desk = matchMedia('(hover:hover) and (pointer:fine)').matches;
 let ox = 0, overAt = 0;                               // ox: free space beside the shaft on wide screens
 let H = 600, k = 1, cam = 0, t = 0, shake = 0, plats, items, parts, texts, foes, me, top, floor, score, combo, bestCombo, comboT, ammo, turbo, banner, tipN, overT, flash, run, talkT, bubble, foeT, melonT, slow, wind, dish, boltT, toast;
 const keys = { l: false, r: false }; let stick = 0;
 
-const rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const hardAt = i => Math.min(1, i / 120) * MODES[mode].hard;
 function addSheep() {
   const i = plats.length, p = { i, y: -i * GAP, dir: Math.random() < .5 ? 1 : -1, coat: 0, hat: 0, sq: 0, baa: 0, soot: 0, vx: 0, t0: 0, vy: 0, type: 'n' };
@@ -35,7 +43,7 @@ function addSheep() {
   if (i === 0) { p.type = 'g'; p.w = W; p.x = W / 2; }
   else if (i % 10 === 0) { p.type = 'c'; p.w = 252 - h * 70; p.x = W / 2; }
   else {
-    p.w = rand(108, 138) - h * 48;
+    p.w = rand(108, 138) - h * 48 + MODES[mode].wide;
     // [type, first floor, weight]
     const opts = [['n', 0, 1.5 - h * 1.1], ['m', 7, .22 + h * .35], ['o', 10, .22 + h * .4], ['s', 17, .12 + h * .2], ['r', 12, .07], ['t', 24, .12 + h * .2], ['l', 34, .12 + h * .22]].filter(o => i > o[1] && !(o[0] !== 'n' && o[0] !== 'm' && prev.type === o[0]));
     let q = Math.random() * opts.reduce((a, o) => a + o[2], 0); for (const o of opts) if ((q -= o[2]) <= 0) { p.type = o[0]; break; }
@@ -122,14 +130,14 @@ function land(p) {
   if (p.i > top) {
     const old = top; score += (p.i - top) * 10; top = p.i;
     if ((top / 10 | 0) > (old / 10 | 0)) milestone(top / 10 | 0);
-    if (best > 5 && old <= best && top > best) say(W / 2, me.y - 150, 'שיא חדש!', 32, '#7dffce', 1.8);
+    if (recs[mode] > 5 && old <= recs[mode] && top > recs[mode]) say(W / 2, me.y - 150, 'שיא חדש!', 32, '#7dffce', 1.8);
   }
   quest();
   if (p.type === 'r') { me.vy = -1080; me.on = null; me.spin = .5; me.shot = .17; p.sq = 1; confetti(p.x, p.y, 10); say(p.x, p.y - 60, 'נגיחה!', 28, '#ffd257'); Snd.blip(200, 1300, .4, .14); shake = 7; shout('combo'); return; }
   if (me.buf > 0) fire();
 }
 function milestone(n) {
-  const q = PHRASES[(n - 1) % PHRASES.length], w = Art.worldAt(n * 10), fresh = n % 2 === 0; banner = { q, sub: fresh ? 'עולם חדש: ' + WORLDS[w] : 'קומה ' + n * 10, fresh, l: 0 }; bubble = null; shake = 4; score += 50; ammo = mode ? Math.min(MAXP, ammo + 1) : MAXP;
+  const q = PHRASES[(n - 1) % PHRASES.length], w = Art.worldAt(n * 10), fresh = n % 2 === 0; banner = { q, sub: fresh ? 'עולם חדש: ' + WORLDS[w] : 'קומה ' + n * 10, fresh, l: 0 }; bubble = null; shake = 4; score += 50; ammo = mode === 2 ? Math.min(MAXP, ammo + 1) : MAXP;
   me.talk = Snd.say(q[0]); talkT = 3.5; setTimeout(() => state === 'play' && Snd.trill(), 1300); Snd.tempo(Math.min(168, 112 + n * 4)); if (fresh) Snd.world(w);
   confetti(60, cam + H * .6, 34); confetti(W - 60, cam + H * .6, 34); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
 }
@@ -138,8 +146,8 @@ function die() {                                      // tossed up once more, th
   me.on = null; me.y = cam + H + 40; me.x = clamp(me.x, 90, W - 90); me.vy = -Math.sqrt(2 * 1500 * H * .55); me.spinA = 0; smoke(me.x, cam + H, 14, 1);
 }
 function showOver() {
-  state = 'over'; overAt = performance.now(); const nb = top > best, had = SKINS.filter(s => s[1] <= best).length; if (nb) { best = top; store.set('best', best); } const now = SKINS.filter(s => s[1] <= best).length;
-  $('ot').textContent = nb && top > 0 ? 'שיא חדש, יא מלכ!' : ['נחתת בחומוס, חביבי', 'טבעת בכנאפה, חביבי', 'הכבשים תפסו אותך'][dish.kind]; $('of').textContent = top; $('os').textContent = score.toLocaleString('he'); $('oc').textContent = bestCombo; $('ob').textContent = best;
+  state = 'over'; overAt = performance.now(); const nb = top > recs[mode], had = SKINS.filter(s => s[1] <= best).length; if (nb) { recs[mode] = top; store.set('best_' + mode, top); } if (top > best) { best = top; store.set('best', best); } const now = SKINS.filter(s => s[1] <= best).length;
+  $('ot').textContent = nb && top > 0 ? 'שיא חדש, יא מלכ!' : ['נחתת בחומוס, חביבי', 'טבעת בכנאפה, חביבי', 'הכבשים תפסו אותך'][dish.kind]; $('of').textContent = top; $('os').textContent = score.toLocaleString('he'); $('oc').textContent = bestCombo; $('ob').textContent = recs[mode]; $('om').textContent = 'שיא ב' + MODES[mode].name;
   const nx = SKINS.find(s => s[1] > best); $('oq').textContent = now > had ? 'נפתחה דמות חדשה: ' + SKINS[now - 1][0] + '!' : nx ? `עוד ${nx[1] - best} קומות מעל השיא ונפתח "${nx[0]}"` : 'כל הדמויות פתוחות. כל הכבוד!'; mission(); $('over').hidden = false; $('hud').hidden = true;
 }
 
@@ -150,7 +158,7 @@ function step(d) {
   let dir = state === 'play' ? (keys.r ? 1 : 0) - (keys.l ? 1 : 0) || stick : 0; if (me.stun > 0) { me.stun -= d; dir = 0; }
   const oil = me.on && me.on.type === 'l', lim = 300 * Math.max(.35, Math.min(1, Math.abs(dir) || 1)), sg = Math.sign(dir);
   if (sg) { me.dir = sg; if (me.vx * sg < lim) me.vx += sg * d * (oil ? 520 : me.vx * sg < 0 ? 2600 : 1250); else me.vx -= Math.sign(me.vx) * d * (oil ? 60 : 900); } else me.vx -= Math.sign(me.vx) * Math.min(Math.abs(me.vx), d * (oil ? 70 : me.on ? 1700 : me.stun > 0 ? 100 : 650));
-  wind = state === 'play' && world === 4 ? Math.sin(t * .7) * 330 : 0; if (wind && !me.on) me.vx += wind * d;
+  wind = state === 'play' && world === 4 ? Math.sin(t * .7) * 330 * M.wind : 0; if (wind && !me.on) me.vx += wind * d;
   me.vx = clamp(me.vx, -320, 320);
   if (state === 'dead') { me.vx *= .98; me.vy += 1500 * d; me.y += me.vy * d; me.spinA += d * 11; dish.l += d; const rim = cam + H - 78; if (!dish.hit && me.vy > 0 && me.y > rim) { dish.hit = true; shake = 12; me.vx = 0; const col = [['#f3dfae', '#e6cd92', '#c6b52a'], ['#f0761f', '#ffb04a', '#5b9e3b'], ['#fff8ea', '#fff', '#dccbae']][dish.kind]; for (let i = 0; i < 46; i++) parts.push({ k: 'g', x: me.x + rand(-26, 26), y: rim, vx: rand(-260, 260), vy: rand(-620, -120), l: 0, m: rand(.7, 1.3), r: rand(3, 9), col: pick(col) }); Snd.play('dum', 1.6, .55); Snd.play('clap', 1, .5); if (dish.kind === 2) Snd.baa(.8); } if (dish.hit) { me.y = rim + 26 + Math.max(0, 40 - (dish.l2 = (dish.l2 || 0) + d) * 90); me.vy = 0; } }
   else {
@@ -167,9 +175,9 @@ function step(d) {
     if (!p || p.gone) continue;
     p.sq = Math.max(0, p.sq - d * 3.4); p.baa -= d; p.soot -= d;
     if (p.type === 'm') { p.x += p.vx * d; const m = WALL + p.w / 2 + 14; if (p.x < m || p.x > W - m) { p.x = clamp(p.x, m, W - m); p.vx *= -1; p.dir = Math.sign(p.vx); } if (me.on === p) me.x += p.vx * d; }
-    if (p.type === 't' && me.on === p && p.w > 46) { p.w = Math.max(46, p.w - 62 * d); if (Math.random() < .35) fluff(p.x + rand(-p.w / 2, p.w / 2), p.y, 1, '#fff8ea'); }
-    if (p.type === 'o' && me.on === p && (p.t0 += d) > 2.4) { leave(p); me.on = null; me.coyote = .14; }
-    if (p.type === 's' && !p.air) { if (me.on === p || p.t0) p.t0 += d; if (p.t0 > .95) { p.air = true; p.baa = .8; if (state === 'play') Snd.baa(.1); say(p.x, p.y - 26, 'נמאס לי!', 21); if (me.on === p) { me.on = null; me.coyote = .14; } } }
+    if (p.type === 't' && me.on === p && p.w > 46) { p.w = Math.max(46, p.w - 62 / M.pat * d); if (Math.random() < .35) fluff(p.x + rand(-p.w / 2, p.w / 2), p.y, 1, '#fff8ea'); }
+    if (p.type === 'o' && me.on === p && (p.t0 += d) > 2.4 * M.pat) { leave(p); me.on = null; me.coyote = .14; }
+    if (p.type === 's' && !p.air) { if (me.on === p || p.t0) p.t0 += d; if (p.t0 > .95 * M.pat) { p.air = true; p.baa = .8; if (state === 'play') Snd.baa(.1); say(p.x, p.y - 26, 'נמאס לי!', 21); if (me.on === p) { me.on = null; me.coyote = .14; } } }
     if (p.air) { p.vy += 1100 * d; p.y += p.vy * d; if (p.y > cam + H + 200) p.gone = true; }
   }
   if (turbo > 0) turbo -= d; if (comboT > 0 && (comboT -= d) <= 0) combo = 0;
@@ -180,8 +188,8 @@ function step(d) {
   // chickens and falling melons
   if (state === 'play' && top >= 12) {
     const h = hardAt(top);
-    if ((foeT -= d) <= 0) { foeT = rand(5.5, 9) - h * 3.6; const s = Math.random() < .5 ? 1 : -1; foes.push({ k: 'chicken', x: s > 0 ? -30 : W + 30, y: cam + H * rand(.12, .5), vx: s * rand(80, 120 + h * 70), vy: 0, l: 0 }); Snd.blip(620, 900, .07, .1); setTimeout(() => Snd.blip(700, 1100, .1, .1), 110); }
-    if (top >= 30 && (melonT -= d) <= 0) { melonT = rand(5, 8.5) - h * 3; foes.push({ k: 'melon', x: clamp(me.x + rand(-90, 90), 40, W - 40), y: 0, vx: 0, vy: 250 + h * 130, wait: 1.1, l: 0, space: world === 5 }); Snd.blip(1300, 900, .25, .07); }
+    if ((foeT -= d) <= 0) { foeT = (rand(5.5, 9) - h * 3.6) * M.foe; const s = Math.random() < .5 ? 1 : -1; foes.push({ k: 'chicken', x: s > 0 ? -30 : W + 30, y: cam + H * rand(.12, .5), vx: s * rand(80, 120 + h * 70), vy: 0, l: 0 }); Snd.blip(620, 900, .07, .1); setTimeout(() => Snd.blip(700, 1100, .1, .1), 110); }
+    if (top >= 30 && (melonT -= d) <= 0) { melonT = (rand(5, 8.5) - h * 3) * M.foe; foes.push({ k: 'melon', x: clamp(me.x + rand(-90, 90), 40, W - 40), y: 0, vx: 0, vy: 250 + h * 130, wait: 1.1, l: 0, space: world === 5 }); Snd.blip(1300, 900, .25, .07); }
   }
   for (const h of foes) { h.l += d;
     if (h.k === 'chicken') { h.x += h.vx * d; if (h.done) { h.vy += 900 * d; h.y += h.vy * d; } else { h.y += Math.cos(h.l * 4) * 34 * d; if (state === 'play' && Math.abs(h.x - me.x) < 25 && Math.abs(h.y - (me.y - 32)) < 38) { hit(Math.sign(h.vx), 'chicken'); } } if (h.x < -50 || h.x > W + 50) h.dead = true; }
@@ -273,7 +281,7 @@ function draw() {
 const last = {}, put = (id, v) => { if (last[id] !== v) { last[id] = v; $(id).textContent = v; } };
 const TIPS = desk ? ['חצים ימינה ושמאלה: רצים', 'רווח: יורים וקופצים', 'רווח נוסף באוויר = יריה כפולה. יש רק 3, אז בחוכמה', 'ריצה לפני הקפיצה = קפיצה גבוהה יותר'] : ['אגודל שמאל: החליקו ימינה או שמאלה על המסך כדי לרוץ', 'אגודל ימין: הקישו כדי לירות ולקפוץ', 'הקשה נוספת באוויר = יריה כפולה. יש רק 3, אז בחוכמה', 'ריצה לפני הקפיצה = קפיצה גבוהה יותר'];
 function ui() {
-  put('fl', top); put('sc', score); put('bs', Math.max(best, top));
+  put('fl', top); put('sc', score); put('bs', Math.max(recs[mode], top));
   const n = turbo > 0 ? 9 : ammo; if (last.am !== n) { last.am = n; [...$('am').children].forEach((e, i) => e.className = n === 9 ? 'inf' : i < n ? 'full' : ''); }
   const tip = state === 'play' && tipN < 4 && !banner ? TIPS[tipN] : ''; if (last.tip !== tip) { last.tip = tip; $('tip').hidden = !tip; $('tip').textContent = tip; }
 }
@@ -319,7 +327,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'Escape' || e.code === 'KeyP') state === 'pause' ? resume() : pause();
 });
 addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = false; });
-const setMode = m => { mode = m; store.set('mode', m); for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.m == m); };
+const setMode = m => { mode = m; store.set('lvl', m); for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.m == m); };
 for (const b of $('mode').children) b.onclick = () => { setMode(+b.dataset.m); b.blur(); };
 if (desk) { $('how').hidden = true; $('howk').hidden = false; }
 if (desk && document.fullscreenEnabled) { $('fs').hidden = false; $('fs').onclick = e => { e.currentTarget.blur(); wantFull = !document.fullscreenElement; (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { $('fs').hidden = true; }); }; }
@@ -329,7 +337,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 
 // hooks for testing
 window.game = { step, draw, ui, fire, keys, play, die, skipTo(n) { while (plats.length < n + 12) addSheep(); const p = plats[n]; me.x = p.x; me.y = p.y; me.vy = 0; me.on = p; top = floor = n; cam = p.y - H * .5; }, get s() { return { state, me, plats, items, foes, top, floor, score, cam, H, ammo, turbo, combo, bestCombo, stick, mis }; }, set mode(m) { setMode(m); }, set skin(v) { skin = v; }, set dish(v) { dish.kind = v; } };
-setMode(mode ? 1 : 0); if (!SKINS[skin] || SKINS[skin][1] > best) skin = 0; state = 'menu'; H = 600; resize(); reset(); mission(); skins(); new ResizeObserver(resize).observe(view);
+setMode(mode); if (!SKINS[skin] || SKINS[skin][1] > best) skin = 0; state = 'menu'; H = 600; resize(); reset(); mission(); skins(); new ResizeObserver(resize).observe(view);
 if (document.fonts) { document.fonts.load('30px "Secular One"', 'אב'); document.fonts.load('30px Lalezar', 'الله'); }
 requestAnimationFrame(frame);
 }
